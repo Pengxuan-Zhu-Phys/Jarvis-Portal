@@ -1,17 +1,10 @@
+"""Backward-compatible builtins entry (V1 surface).
+
+V2 code must use ``jarvis_portal.v2.builtins.register_builtins`` instead.
+"""
+
 from __future__ import annotations
 
-from jarvis_portal.adapters.csv import CsvAdapter
-from jarvis_portal.adapters.dat import DatAdapter
-from jarvis_portal.adapters.json import JsonAdapter
-from jarvis_portal.adapters.tsv import TsvAdapter
-from jarvis_portal.adapters.wolfram import WolframAdapter
-from jarvis_portal.registry import IORegistry
+from jarvis_portal.v1.builtins import register_builtins
 
-
-def register_builtins(registry: IORegistry) -> IORegistry:
-    registry.register("JSON", JsonAdapter(), "both")
-    registry.register("CSV", CsvAdapter(), "both")
-    registry.register("TSV", TsvAdapter(), "both")
-    registry.register("DAT", DatAdapter(), "both")
-    registry.register("Wolfram", WolframAdapter(), "both")
-    return registry
+__all__ = ["register_builtins"]

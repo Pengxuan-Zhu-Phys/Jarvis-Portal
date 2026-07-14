@@ -6,6 +6,9 @@ Current test files cover:
 
 - registry registration, lookup, duplicate handling, and missing adapter errors
 - JSON nested write/read behavior
+- CSV/TSV/DAT table write/read behavior
+- Wolfram adapter write/read behavior and `wolframdict` serialization
+- format example directories and YAML shape checks
 - CLI YAML parsing, output rendering, version output, and error handling
 
 ## Running Tests
@@ -31,10 +34,14 @@ Prefer one focused test file per adapter:
 ```text
 tests/test_registry.py
 tests/test_json_adapter.py
+tests/test_table_adapters.py
+tests/test_wolfram_adapter.py
+tests/test_wolframdict.py
+tests/test_format_examples.py
 tests/test_cli.py
-tests/test_slha_adapter.py
-tests/test_xslha_adapter.py
 ```
+
+Future adapters follow the same pattern, for example `tests/test_slha_adapter.py` and `tests/test_xslha_adapter.py`.
 
 Keep tests close to observable behavior:
 

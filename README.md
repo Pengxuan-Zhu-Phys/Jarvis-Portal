@@ -2,7 +2,17 @@
 
 Jarvis-Portal is the standalone IO adapter and registry package for the Jarvis ecosystem.
 
-It provides format-specific read/write behavior for scientific file formats used by Jarvis-HEP and related tools. The currently exposed format is JSON; SLHA, xSLHA, and future HEP calculator formats can be developed behind the registry until they are tested.
+It provides format-specific read/write behavior for scientific file formats used by Jarvis-HEP and related tools.
+
+**Versioned product surfaces** (adapters are shared; interface factories are not):
+
+| Surface | Import | Default formats |
+|---------|--------|-----------------|
+| **V1** (top-level / `jarvis_portal.v1`) | `from jarvis_portal import create_entry_point_registry` | JSON, CSV, TSV, DAT, Wolfram |
+| **V2** | `from jarvis_portal.v2 import create_entry_point_registry` | above **+ SLHA, xSLHA** |
+
+Shared IO implementations live under `jarvis_portal.adapters`. Do not call V1 factory
+functions from V2 code (or vice versa).
 
 Jarvis-Portal is intended to serve YAML-driven Jarvis workflows through Jarvis-HEP. It does not own Jarvis-HEP YAML parsing or runtime workflow semantics.
 
@@ -11,7 +21,8 @@ Jarvis-Portal is intended to serve YAML-driven Jarvis workflows through Jarvis-H
 Jarvis-Portal owns:
 
 - format adapter registration and lookup
-- JSON nested entry reads/writes
+- JSON and Wolfram nested entry reads/writes
+- CSV, TSV, and DAT table reads/writes
 - future adapters for ROOT, HepMC, LHE, YODA, SPheno, MadGraph cards, and related HEP formats
 
 Jarvis-HEP owns:
@@ -106,6 +117,8 @@ JSON adapter calls return the observable dictionary itself. For JSON input, plai
 - [Adapter authoring](docs/development/ADAPTER_AUTHORING.md)
 - [Format catalog](docs/development/FORMAT_CATALOG.md)
 - [JSON format usage](docs/development/JSON_FORMAT.md)
+- [Table formats usage (CSV/TSV/DAT)](docs/development/TABLE_FORMATS.md)
+- [Wolfram format usage](docs/development/WOLFRAM_FORMAT.md)
 - [Testing](docs/development/TESTING.md)
 - [Release](docs/release/RELEASE.md)
 - [Contributing](CONTRIBUTING.md)

@@ -132,7 +132,15 @@ For every new format:
 
 ## Current Format Directories
 
-- [JSON](../../examples/formats/json/README.md)
-- [JSON usage](JSON_FORMAT.md)
+Exposed formats (registered as built-ins and listed in `EXPOSED_FORMATS`):
 
-SLHA/xSLHA example directories may exist during development, but they are not currently exposed through the registry.
+- [JSON](../../examples/formats/json/README.md) — [usage](JSON_FORMAT.md)
+- [CSV](../../examples/formats/csv/README.md) — [usage](TABLE_FORMATS.md)
+- [TSV](../../examples/formats/tsv/README.md) — [usage](TABLE_FORMATS.md)
+- [DAT](../../examples/formats/dat/README.md) — [usage](TABLE_FORMATS.md)
+- [Wolfram](../../examples/formats/wolfram/README.md) — [usage](WOLFRAM_FORMAT.md)
+
+Development-only formats (example directories exist, adapters are not exposed through the registry):
+
+- [SLHA](../../examples/formats/slha/README.md)
+- [xSLHA](../../examples/formats/xslha/README.md)

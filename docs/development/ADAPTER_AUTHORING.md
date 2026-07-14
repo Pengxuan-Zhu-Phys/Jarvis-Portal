@@ -91,6 +91,10 @@ Built-in adapters are registered by `jarvis_portal.builtins.register_builtins`.
 ```toml
 [project.entry-points."jarvishep.io"]
 json = "jarvis_portal.adapters.json:JsonAdapter"
+csv = "jarvis_portal.adapters.csv:CsvAdapter"
+tsv = "jarvis_portal.adapters.tsv:TsvAdapter"
+dat = "jarvis_portal.adapters.dat:DatAdapter"
+wolfram = "jarvis_portal.adapters.wolfram:WolframAdapter"
 ```
 
 Only tested formats should be listed here. Adapter code may exist in the repository before it is exposed, but Jarvis-HEP will discover anything listed under this group.
@@ -105,7 +109,7 @@ registry = create_entry_point_registry()
 
 `create_entry_point_registry()` returns a fresh registry with built-ins plus installed adapter entry points from `jarvishep.io` whose entry point names are listed in `EXPOSED_FORMATS`. `discover_entry_points(registry)` loads entry points into an existing registry.
 
-`EXPOSED_FORMATS` is the public allow-list Jarvis-HEP should see. It is currently `{"json"}`. Add a format there only after its adapter behavior is tested.
+`EXPOSED_FORMATS` is the public allow-list Jarvis-HEP should see. It is defined in `jarvis_portal/registry.py` and currently contains `json`, `csv`, `tsv`, `dat`, and `wolfram`. Add a format there only after its adapter behavior is tested, and keep this document in sync when the constant changes.
 
 Discovery defaults to `on_error="warn"`: broken or stale entry points are skipped with a `RuntimeWarning` instead of preventing Jarvis-HEP from starting. Use `on_error="raise"` in strict tests.
 

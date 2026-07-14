@@ -35,7 +35,7 @@ This installs the package plus the current development tools declared in `pyproj
 
 ## Optional Extras
 
-Jarvis-Portal keeps HEP format dependencies optional so the JSON and registry layers can be used without heavier format packages. At the moment, only JSON is registered and exposed to Jarvis-HEP; optional formats remain hidden until their behavior is tested.
+Jarvis-Portal keeps HEP format dependencies optional so the built-in adapters and registry layers can be used without heavier format packages. JSON, CSV, TSV, DAT, and Wolfram are registered and exposed to Jarvis-HEP with no optional dependencies; SLHA and xSLHA remain hidden until their behavior is tested.
 
 Available extras:
 
@@ -58,7 +58,7 @@ Optional adapter code imports its dependencies only when used directly:
 - `SLHAAdapter` requires `pyslha` and raises an installation hint if it is missing.
 - `XSLHAAdapter` requires `xslha` and raises an installation hint if it is missing.
 
-You can run the exposed registry and JSON adapter tests with only:
+You can run the registry and all built-in adapter tests with only:
 
 ```bash
 python -m pip install -e ".[dev]"

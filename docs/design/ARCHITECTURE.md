@@ -99,6 +99,10 @@ The registry does not enforce inheritance. Any object with the expected attribut
 Current built-ins are registered in `jarvis_portal.builtins.register_builtins`.
 
 - `JSON`: reads and writes JSON documents. Supports nested entries using dot-separated paths such as `settings.model.mass`.
+- `CSV`: reads and writes comma-separated tables with optional header rows and column/row addressing.
+- `TSV`: reads and writes tab-separated tables with the same table contract as CSV.
+- `DAT`: reads and writes whitespace-separated tables; supports explicit `columns` and a `comment` character for headerless files.
+- `Wolfram`: reads and writes Wolfram Language Association (`.wl`) documents. Supports the same dotted entry paths as JSON, plus numeric list indexing.
 
 SLHA/xSLHA code may exist in the repository during development, but it must not be registered or exposed through `jarvishep.io` until it has dedicated tests and examples.
 
@@ -114,6 +118,13 @@ Current behavior:
 - the observable dictionary is flat and contains `name: value` items.
 
 The CLI should stay separate from Jarvis-HEP workflow execution. Do not add options or alternate modes casually; any CLI expansion needs an explicit design decision.
+
+### CLI-Only Exceptions To The Ownership Boundary
+
+Two behaviors exist only so `jportal file` can run example YAML standalone. They are deliberate, narrow exceptions to the ownership boundary above, not precedents for moving Jarvis-HEP semantics into Jarvis-Portal:
+
+- `extract_jarvis_hep_io` in `cli.py` recognizes the outermost `Calculators.Modules[].execution.input/output` lists so `jarvis-hep.yaml` examples can be run directly. It does not expand path markers, evaluate workflow policy, or parse any other part of a Jarvis-HEP card.
+- `evaluate_runtime_expression` in `cli.py` evaluates simple arithmetic expressions (names, `Pi`, `+ - * / % **`) for the CLI's own `IOContext`. Adapters still receive expression evaluation only through `IOContext.evaluate_expression`; when Jarvis-HEP is the caller, Jarvis-HEP supplies its own evaluator.
 
 ## Non-Goals
 

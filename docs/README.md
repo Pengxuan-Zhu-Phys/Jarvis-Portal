@@ -12,6 +12,9 @@ Jarvis-Portal is the IO adapter and registry package used by the Jarvis ecosyste
 - [Adapter Authoring](development/ADAPTER_AUTHORING.md): how to implement and register new format adapters.
 - [Format Catalog](development/FORMAT_CATALOG.md): per-format example directory structure and Jarvis-HEP YAML alignment rules.
 - [JSON Format Usage](development/JSON_FORMAT.md): Jarvis-HEP-compatible JSON input/output file-spec usage.
+- [Table Formats Usage](development/TABLE_FORMATS.md): CSV, TSV, and DAT input/output file-spec usage.
+- [Wolfram Format Usage](development/WOLFRAM_FORMAT.md): Wolfram Language Association input/output file-spec usage.
+- [Improvements](development/IMPROVEMENTS.md): known improvement backlog for adapters and serialization.
 - [Testing](development/TESTING.md): test layout, required adapter coverage, optional dependency handling, async test style, and CI expectations.
 - [Release](release/RELEASE.md): version bump, build, GitHub release, PyPI Trusted Publishing, manual settings, and post-release checks.
 
