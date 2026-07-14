@@ -42,18 +42,13 @@ Jarvis-HEP owns:
 pip install Jarvis-HEP-Portal
 ```
 
-Optional format extras:
-
-```bash
-pip install "Jarvis-HEP-Portal[slha]"
-pip install "Jarvis-HEP-Portal[xslha]"
-pip install "Jarvis-HEP-Portal[all]"
-```
+Core dependencies include **PyYAML**, **pyslha**, and **xslha** (no optional extras needed
+for SLHA/xSLHA). Legacy install tags `[slha]` / `[xslha]` / `[all]` remain as empty aliases.
 
 ## Development
 
 ```bash
-python -m pip install -e ".[dev,all]"
+python -m pip install -e ".[dev]"
 python -m pytest
 ruff check .
 python -m build

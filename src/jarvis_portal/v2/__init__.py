@@ -1,6 +1,6 @@
 """Jarvis-HEP **V2** product surface for Portal IO.
 
-Includes SLHA / xSLHA on the default exposure list (optional extras for deps).
+Includes SLHA / xSLHA on the default exposure list (pyslha/xslha are core deps).
 Do not import this from V1 code paths.
 """
 

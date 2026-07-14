@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "Jarvis-HEP-Portal"
-version = "1.4.0"
+version = "1.4.1"
 description = "IO adapter registry and format backends for the Jarvis ecosystem"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,19 +25,15 @@ classifiers = [
 ]
 dependencies = [
   "PyYAML>=6.0",
+  "pyslha>=3.2.5",
+  "xslha>=1.0.0",
 ]
 
 [project.optional-dependencies]
-slha = [
-  "pyslha>=3.2.5",
-]
-xslha = [
-  "xslha>=1.0.0",
-]
-all = [
-  "pyslha>=3.2.5",
-  "xslha>=1.0.0",
-]
+# Kept as no-op aliases for older install lines; packages are core deps above.
+slha = []
+xslha = []
+all = []
 dev = [
   "build>=1.2.0",
   "pytest>=8.0.0",

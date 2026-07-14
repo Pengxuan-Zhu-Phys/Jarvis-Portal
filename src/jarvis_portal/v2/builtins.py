@@ -26,6 +26,6 @@ def _register_hep_formats(registry: IORegistry) -> None:
     from jarvis_portal.adapters.slha import SLHAAdapter
     from jarvis_portal.adapters.xslha import XSLHAAdapter
 
-    # Always register adapters; missing pyslha/xslha raises a clear ImportError on use.
+    # Core deps: pyslha / xslha ship with Jarvis-HEP-Portal by default.
     registry.register("SLHA", SLHAAdapter(), "both")
     registry.register("xSLHA", XSLHAAdapter(), "output")
