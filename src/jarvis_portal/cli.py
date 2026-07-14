@@ -11,25 +11,34 @@ from typing import Any
 
 import yaml
 
-from jarvis_portal import IOContext, __version__, create_default_registry
+from jarvis_portal import IOContext, __version__
+from jarvis_portal.v1 import create_default_registry as _v1_create_default_registry
 
 DIM = "\033[2m"
 RESET = "\033[0m"
 CDOT = "·"
 
+# Default product surface for the standalone ``jportal`` binary is V1.
+# Callers (e.g. ``Jarvis2 portal``) may inject a V2 factory instead.
+RegistryFactory = Any
 
-def render_help() -> str:
+
+def _default_registry_factory():
+    return _v1_create_default_registry()
+
+
+def render_help(*, prog: str = "jportal") -> str:
     return "\n".join(
         [
             "usage:",
-            "  jportal file",
-            "  jportal man",
-            "  jportal -h",
-            "  jportal -v",
+            f"  {prog} file",
+            f"  {prog} man",
+            f"  {prog} -h",
+            f"  {prog} -v",
             "",
             "positional arguments:",
             "  file  run a YAML file and print observables",
-            "  man   show the manual; use 'jportal man' for format topics",
+            "  man   show the manual; use 'man' for format topics",
             "",
             "options:",
             "  -h, --help     show this help message and exit",
@@ -38,9 +47,12 @@ def render_help() -> str:
     )
 
 
-def _print_usage_error(message: str) -> int:
-    print(f"jportal: error: {message}", file=sys.stderr)
-    print("usage: jportal file | jportal man | jportal -h | jportal -v", file=sys.stderr)
+def _print_usage_error(message: str, *, prog: str = "jportal") -> int:
+    print(f"{prog}: error: {message}", file=sys.stderr)
+    print(
+        f"usage: {prog} file | {prog} man | {prog} -h | {prog} -v",
+        file=sys.stderr,
+    )
     return 2
 
 
@@ -108,34 +120,49 @@ def _cdots(count: int, *, dim: bool) -> str:
     return marker
 
 
-def render_manual(topic: str | None = None, *, dim_markers: bool = False) -> str:
+def render_manual(
+    topic: str | None = None,
+    *,
+    dim_markers: bool = False,
+    registry_factory: RegistryFactory | None = None,
+    prog: str = "jportal",
+) -> str:
+    factory = registry_factory or _default_registry_factory
     if topic is None:
-        registry = create_default_registry()
+        registry = factory()
+        inputs = registry.available_formats("input")
+        outputs = registry.available_formats("output")
+        # Manual topics for formats that have dedicated write-ups below.
+        known_topics = ["csv", "dat", "json", "tsv", "wolfram", "slha", "xslha"]
+        topics = [
+            name.casefold()
+            for name in sorted(set(inputs) | set(outputs), key=str.lower)
+            if name.casefold() in known_topics
+        ]
+        # Always list known topics that have manuals even if not registered.
+        for name in known_topics:
+            if name not in topics and name in {"csv", "dat", "json", "tsv", "wolfram"}:
+                topics.append(name)
+        topics = sorted(set(topics))
+        topic_lines = [f"  {name}" for name in topics]
+        usage_topic_lines = [f"  {prog} man {name}" for name in topics]
         return "\n".join(
             [
                 "Jarvis-Portal manual",
                 "",
                 "Supported formats:",
-                f"  input: {', '.join(registry.available_formats('input'))}",
-                f"  output: {', '.join(registry.available_formats('output'))}",
+                f"  input: {', '.join(inputs)}",
+                f"  output: {', '.join(outputs)}",
                 "",
                 "Format manuals:",
-                "  csv",
-                "  dat",
-                "  json",
-                "  tsv",
-                "  wolfram",
+                *topic_lines,
                 "",
                 "Usage:",
-                "  jportal file",
-                "  jportal man",
-                "  jportal man json",
-                "  jportal man csv",
-                "  jportal man tsv",
-                "  jportal man dat",
-                "  jportal man wolfram",
-                "  jportal -h",
-                "  jportal -v",
+                f"  {prog} file",
+                f"  {prog} man",
+                *usage_topic_lines,
+                f"  {prog} -h",
+                f"  {prog} -v",
             ]
         )
 
@@ -206,6 +233,9 @@ def render_manual(topic: str | None = None, *, dim_markers: bool = False) -> str
     if normalized in {"csv", "tsv", "dat"}:
         return _render_table_manual(normalized, dim_markers=dim_markers)
 
+    if normalized in {"slha", "xslha"}:
+        return _render_slha_manual(normalized, dim_markers=dim_markers)
+
     if normalized == "wolfram":
         d1 = _cdots(1, dim=dim_markers)
         d2 = _cdots(2, dim=dim_markers)
@@ -262,6 +292,66 @@ def render_manual(topic: str | None = None, *, dim_markers: bool = False) -> str
         )
 
     raise ValueError(f"Unknown manual topic: {topic}")
+
+
+def _render_slha_manual(topic: str, *, dim_markers: bool = False) -> str:
+    d1 = _cdots(1, dim=dim_markers)
+    d2 = _cdots(2, dim=dim_markers)
+    d4 = _cdots(4, dim=dim_markers)
+    d6 = _cdots(6, dim=dim_markers)
+    format_name = "SLHA" if topic == "slha" else "xSLHA"
+    if topic == "xslha":
+        return "\n".join(
+            [
+                "xSLHA format manual",
+                "",
+                "Direction: output only (spectrum / decay read-back).",
+                "Dependency: xslha (core dependency of Jarvis-HEP-Portal).",
+                "",
+                "YAML shape:",
+                "  ┌─ YAML ─────────────────────────────",
+                "  │ output:",
+                f"  │ {d2}- name: spectrum",
+                f"  │ {d4}path: spectrum.xslha",
+                f"  │ {d4}type: xSLHA",
+                f"  │ {d4}variables:",
+                f"  │ {d6}- {{ name: \"mH\", block: \"MASS\", entry: 25 }}",
+                "  └───────────────────────────────────",
+                "",
+                f"Note: {d1} means one indentation space.",
+            ]
+        )
+    return "\n".join(
+        [
+            "SLHA format manual",
+            "",
+            "Direction: input + output (pyslha).",
+            "Dependency: pyslha (core dependency of Jarvis-HEP-Portal).",
+            "",
+            "YAML shape:",
+            "  ┌─ YAML ─────────────────────────────",
+            "  │ observables:",
+            f"  │ {d2}mH: 125.0",
+            "  │",
+            "  │ input:",
+            f"  │ {d2}- name: card",
+            f"  │ {d4}path: input.slha",
+            f"  │ {d4}type: SLHA",
+            f"  │ {d4}operations:",
+            f"  │ {d6}- {{ name: \"mH\", block: \"MASS\", entry: 25 }}",
+            "  │",
+            "  │ output:",
+            f"  │ {d2}- name: spectrum",
+            f"  │ {d4}path: output.slha",
+            f"  │ {d4}type: SLHA",
+            f"  │ {d4}variables:",
+            f"  │ {d6}- {{ name: \"mH\", block: \"MASS\", entry: 25 }}",
+            "  └───────────────────────────────────",
+            "",
+            f"Note: {d1} means one indentation space.",
+            "  Input operations write block entries from observables or explicit value.",
+        ]
+    )
 
 
 def _render_table_manual(topic: str, *, dim_markers: bool = False) -> str:
@@ -354,8 +444,10 @@ async def run_adapter_spec(
     *,
     project_root: Path,
     runtime_values: Mapping[str, Any] | None = None,
+    registry_factory: RegistryFactory | None = None,
 ) -> dict[str, Any]:
-    registry = create_default_registry()
+    factory = registry_factory or _default_registry_factory
+    registry = factory()
     values = dict(runtime_values or {})
     context = IOContext(
         project_root=str(project_root.resolve()),
@@ -385,20 +477,32 @@ def run_adapter_spec_sync(
     *,
     project_root: Path,
     runtime_values: Mapping[str, Any] | None = None,
+    registry_factory: RegistryFactory | None = None,
 ) -> dict[str, Any]:
     import asyncio
 
     return asyncio.run(
-        run_adapter_spec(payload, project_root=project_root, runtime_values=runtime_values)
+        run_adapter_spec(
+            payload,
+            project_root=project_root,
+            runtime_values=runtime_values,
+            registry_factory=registry_factory,
+        )
     )
 
 
-def payload_to_observables(payload: dict[str, Any], *, project_root: Path) -> dict[str, Any]:
+def payload_to_observables(
+    payload: dict[str, Any],
+    *,
+    project_root: Path,
+    registry_factory: RegistryFactory | None = None,
+) -> dict[str, Any]:
     if "input" in payload or "output" in payload:
         return run_adapter_spec_sync(
             payload,
             project_root=project_root,
             runtime_values=_runtime_observables(payload),
+            registry_factory=registry_factory,
         )
     jarvis_hep_io = extract_jarvis_hep_io(payload)
     if jarvis_hep_io is not None:
@@ -406,6 +510,7 @@ def payload_to_observables(payload: dict[str, Any], *, project_root: Path) -> di
             jarvis_hep_io,
             project_root=project_root,
             runtime_values=_runtime_observables(payload),
+            registry_factory=registry_factory,
         )
     if "observables" in payload:
         observables = payload["observables"]
@@ -459,11 +564,19 @@ def extract_jarvis_hep_io(payload: dict[str, Any]) -> dict[str, list[dict[str, A
     return None
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    registry_factory: RegistryFactory | None = None,
+    prog: str = "jportal",
+) -> int:
+    """CLI entry used by ``jportal`` and by ``Jarvis2 portal`` (injected factory/prog)."""
     args = list(sys.argv[1:] if argv is None else argv)
+    factory = registry_factory or _default_registry_factory
+    label = str(prog or "jportal")
 
     if args in (["-h"], ["--help"]):
-        print(render_help())
+        print(render_help(prog=label))
         return 0
 
     if args in (["-v"], ["--version"]):
@@ -471,35 +584,42 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if not args:
-        return _print_usage_error("the following arguments are required: file")
+        return _print_usage_error("the following arguments are required: file", prog=label)
 
     if args[0].startswith("-"):
-        return _print_usage_error(f"unrecognized arguments: {' '.join(args)}")
+        return _print_usage_error(f"unrecognized arguments: {' '.join(args)}", prog=label)
 
     try:
         if args[0] == "man":
             if len(args) > 2:
-                return _print_usage_error(f"unexpected argument: {' '.join(args[2:])}")
+                return _print_usage_error(
+                    f"unexpected argument: {' '.join(args[2:])}", prog=label
+                )
             print(
                 render_manual(
                     args[1] if len(args) == 2 else None,
                     dim_markers=sys.stdout.isatty(),
+                    registry_factory=factory,
+                    prog=label,
                 )
             )
             return 0
 
         if len(args) > 1:
-            return _print_usage_error(f"unexpected argument: {' '.join(args[1:])}")
+            return _print_usage_error(
+                f"unexpected argument: {' '.join(args[1:])}", prog=label
+            )
 
         target = args[0]
         payload = load_yaml_dict(target)
         observables = payload_to_observables(
             payload,
             project_root=Path(target).expanduser().parent,
+            registry_factory=factory,
         )
         print(render_observables(observables))
     except Exception as exc:
-        print(f"[jportal] {exc}", file=sys.stderr)
+        print(f"[{label}] {exc}", file=sys.stderr)
         return 1
 
     return 0
