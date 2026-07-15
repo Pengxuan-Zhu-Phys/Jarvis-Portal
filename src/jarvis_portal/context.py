@@ -20,6 +20,8 @@ class IOContext:
     io_manager: Any | None = None
     sample_uuid: str | None = None
     pack_id: str | None = None
+    # Kept for API compatibility. SAMPLE save/copy/delete is HEP FileOperation-owned;
+    # adapters must not write under this path (variable R/W only).
     sample_save_dir: str | None = None
     project_root: str | None = None
     module: str | None = None

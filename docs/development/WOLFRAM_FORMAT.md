@@ -150,7 +150,7 @@ adapter 内部工具函数：
 - `_get_nested(payload, entry)` — 点分路径读取，支持列表索引
 - `_set_nested(payload, entry, value)` — 点分路径写入，支持列表索引
 - `_iter_write_operations` / `_operation_from_variable` / `_evaluate_expression`
-- `_save_copy_if_requested` / `_log_error`
+- `_log_error` (SAMPLE save/copy is HEP FileOperation-owned)
 
 ### 5. 带列表索引的路径寻址
 

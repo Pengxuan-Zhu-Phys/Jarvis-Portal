@@ -52,6 +52,7 @@ def test_json_adapter_writes_nested_entries_and_reads_variables(tmp_path):
 
 
 def test_json_adapter_accepts_jarvis_hep_dump_actions(tmp_path):
+    """Portal writes variables only; SAMPLE save is HEP FileOperation-owned."""
     path = tmp_path / "input.json"
     path.write_text(json.dumps({"existing": 1}), encoding="utf-8")
     save_dir = tmp_path / "samples"
@@ -97,13 +98,13 @@ def test_json_adapter_accepts_jarvis_hep_dump_actions(tmp_path):
     assert payload["x"] == 1.5
     assert payload["missing"] == "MISSING_VALUE"
     assert payload["model"]["mass"] == 3.0
+    # Expression dumps still return variable observables; file-path save is HEP-owned.
+    assert result == {"mass": 3.0}
+    assert not (save_dir / "input.json@DemoCalc").exists()
 
-    saved_path = save_dir / "input.json@DemoCalc"
-    assert json.loads(saved_path.read_text(encoding="utf-8")) == payload
-    assert result == {"mass": 3.0, "params": str(path.resolve())}
 
-
-def test_json_adapter_reads_jarvis_hep_output_variables_and_temp_copy(tmp_path):
+def test_json_adapter_reads_jarvis_hep_output_variables_without_temp_copy(tmp_path):
+    """Portal reads variables only; SAMPLE/.temp copy is HEP FileOperation-owned."""
     path = tmp_path / "output.json"
     path.write_text(json.dumps({"fit": {"loglike": -12.5}, "z": 4}), encoding="utf-8")
     save_dir = tmp_path / "samples"
@@ -125,12 +126,12 @@ def test_json_adapter_reads_jarvis_hep_output_variables_and_temp_copy(tmp_path):
         )
     )
 
-    copied_path = save_dir / ".temp" / "output.json@DemoCalc"
-    assert copied_path.is_file()
     assert result == {"z": 4, "likelihood": -12.5}
+    assert not (save_dir / ".temp" / "output.json@DemoCalc").exists()
 
 
-def test_json_adapter_returns_saved_file_observable_only_when_save_true(tmp_path):
+def test_json_adapter_does_not_return_file_path_on_save_true(tmp_path):
+    """save:true is YAML policy executed by HEP FileOperation, not Portal."""
     path = tmp_path / "output.json"
     path.write_text(json.dumps({"z": 4}), encoding="utf-8")
     save_dir = tmp_path / "samples"
@@ -149,6 +150,5 @@ def test_json_adapter_returns_saved_file_observable_only_when_save_true(tmp_path
         )
     )
 
-    saved_path = save_dir / "output.json@DemoCalc"
-    assert saved_path.is_file()
-    assert result == {"z": 4, "observables": str(path.resolve())}
+    assert result == {"z": 4}
+    assert not (save_dir / "output.json@DemoCalc").exists()

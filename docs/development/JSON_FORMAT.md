@@ -174,7 +174,10 @@ The screen output is the observable dictionary itself:
 
 ## Save Copies
 
-When `save: true` and `IOContext.sample_save_dir` is set, Portal writes a copy named `<basename>@<module>` and returns the file spec `name` as an observable. For output reads with `save: false`, Portal mirrors Jarvis-HEP by writing a temporary copy under `<sample_save_dir>/.temp` when a sample save directory is available, but it does not return the file spec `name` as an observable. Returned file observable values are always resolved absolute primary file paths.
+YAML may still declare `save: true` / `save: false` on an IO block. **Portal does not
+perform SAMPLE copies** — adapters only read/write variables in the primary file.
+Jarvis-HEP’s `FileOperationService` owns SAMPLE landing (`<basename>@<module>` and
+output `.temp` policy) after each Portal R/W call.
 
 ## Compatibility Notes
 

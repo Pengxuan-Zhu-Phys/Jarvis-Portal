@@ -49,32 +49,22 @@ class JsonAdapter:
                 payload[str(name)] = value
 
         path.parent.mkdir(parents=True, exist_ok=True)
-        json_text = json.dumps(_to_json_compatible(payload), indent=4)
-        path.write_text(json_text, encoding="utf-8")
-
-        saved = _save_copy_if_requested(context, spec, path, json_text)
-        if saved and "name" in spec and bool(spec.get("save", False)):
-            observables[str(spec["name"])] = saved
+        path.write_text(
+            json.dumps(_to_json_compatible(payload), indent=4),
+            encoding="utf-8",
+        )
+        # SAMPLE save/copy is HEP FileOperation-owned (not Portal).
         return observables
 
     def _read_sync(self, context: IOContext, spec: dict[str, Any]) -> dict[str, Any]:
         path = context.path(spec["path"])
-        source = path.read_text(encoding="utf-8") if path.exists() else None
         payload = _read_json_document(path, context=context)
         observables: dict[str, Any] = {}
         for variable in spec.get("variables", []):
             name = variable["name"]
             entry = variable.get("entry")
             observables[name] = _get_nested(payload, str(entry)) if entry else payload.get(name)
-
-        if source is None:
-            source = json.dumps(_to_json_compatible(payload), indent=4)
-        saved = _save_copy_if_requested(context, spec, path, source, output_default_temp=True)
-        if saved and "name" in spec and bool(spec.get("save", False)):
-            observables[str(spec["name"])] = saved
-        elif saved and "name" in spec:
-            # V1: even save:false outputs land under .temp and expose path
-            observables[str(spec["name"])] = saved
+        # SAMPLE save/.temp is HEP FileOperation-owned (not Portal).
         return observables
 
 
@@ -176,39 +166,6 @@ def _to_json_compatible(value: Any) -> Any:
             return value
     return value
 
-
-def _save_copy_if_requested(
-    context: IOContext,
-    spec: dict[str, Any],
-    source_path: Path,
-    content: str,
-    *,
-    output_default_temp: bool = False,
-) -> str | None:
-    save = bool(spec.get("save", False))
-    if not save and not output_default_temp:
-        return None
-    if context.sample_save_dir is None:
-        if save:
-            logger = getattr(context, "logger", None)
-            if logger is not None and hasattr(logger, "warning"):
-                logger.warning(
-                    "IO save:true ignored: sample_save_dir is not set "
-                    "(Sample not materialized). File: %s",
-                    source_path,
-                )
-        return None
-
-    base_dir = Path(context.sample_save_dir)
-    if not save and output_default_temp:
-        base_dir = base_dir / ".temp"
-    base_dir.mkdir(parents=True, exist_ok=True)
-
-    module = context.module or spec.get("module")
-    filename = source_path.name if module is None else f"{source_path.name}@{module}"
-    target = base_dir / filename
-    target.write_text(content, encoding="utf-8")
-    return str(target)
 
 
 def _log_error(context: IOContext | None, message: str) -> None:

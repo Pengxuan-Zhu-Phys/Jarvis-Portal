@@ -106,13 +106,12 @@ def test_wolfram_adapter_accepts_jarvis_hep_dump_actions(tmp_path):
     assert payload["x"] == 1.5
     assert payload["missing"] == "MISSING_VALUE"
     assert payload["model"]["mass"] == 3.0
+    # Expression dumps still return variable observables; file-path save is HEP-owned.
+    assert result == {"mass": 3.0}
+    assert not (save_dir / "input.wl@DemoCalc").exists()
 
-    saved_path = save_dir / "input.wl@DemoCalc"
-    assert wolframdict.loads(saved_path.read_text(encoding="utf-8")) == payload
-    assert result == {"mass": 3.0, "params": str(path.resolve())}
 
-
-def test_wolfram_adapter_reads_output_variables_list_indexes_and_temp_copy(tmp_path):
+def test_wolfram_adapter_reads_output_variables_list_indexes_without_temp_copy(tmp_path):
     path = tmp_path / "output.wl"
     path.write_text(
         """
@@ -150,8 +149,7 @@ def test_wolfram_adapter_reads_output_variables_list_indexes_and_temp_copy(tmp_p
         )
     )
 
-    copied_path = save_dir / ".temp" / "output.wl@DemoCalc"
-    assert copied_path.is_file()
+    assert not (save_dir / ".temp" / "output.wl@DemoCalc").exists()
     assert result == {
         "LinearEntropy": 0.6725,
         "BRSum": 1.0,
@@ -226,7 +224,8 @@ def test_wolfram_adapter_malformed_file_returns_none_and_logs_error(tmp_path):
     assert logger.errors == [f"Error decoding Wolfram Association from file: {path}"]
 
 
-def test_wolfram_adapter_returns_saved_file_observable_only_when_save_true(tmp_path):
+def test_wolfram_adapter_does_not_return_file_path_on_save_true(tmp_path):
+    """save:true is YAML policy executed by HEP FileOperation, not Portal."""
     path = tmp_path / "output.wl"
     path.write_text('<|"z" -> 4|>', encoding="utf-8")
     save_dir = tmp_path / "samples"
@@ -245,6 +244,5 @@ def test_wolfram_adapter_returns_saved_file_observable_only_when_save_true(tmp_p
         )
     )
 
-    saved_path = save_dir / "output.wl@DemoCalc"
-    assert saved_path.is_file()
-    assert result == {"z": 4, "observables": str(path.resolve())}
+    assert result == {"z": 4}
+    assert not (save_dir / "output.wl@DemoCalc").exists()
