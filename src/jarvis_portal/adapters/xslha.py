@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from pathlib import Path
 from typing import Any
 
 from jarvis_portal.context import IOContext
@@ -24,6 +25,7 @@ class XSLHAAdapter:
     def _read_sync(self, context: IOContext, spec: dict[str, Any]) -> dict[str, Any]:
         xslha = _import_xslha()
         path = context.path(spec["path"])
+        source = path.read_text(encoding=spec.get("encoding", "utf-8")) if path.exists() else ""
         document = xslha.read(str(path))
         observables: dict[str, Any] = {}
         for variable in spec.get("variables", []):
@@ -36,7 +38,46 @@ class XSLHAAdapter:
                 observables[f"Im[{name}]"] = value[1]
             else:
                 observables[name] = value
+        saved = _save_copy_if_requested(
+            context, spec, path, source, output_default_temp=True
+        )
+        if saved and "name" in spec and bool(spec.get("save", False)):
+            observables[str(spec["name"])] = saved
+        elif saved and "name" in spec:
+            observables[str(spec["name"])] = saved
         return observables
+
+
+def _save_copy_if_requested(
+    context: IOContext,
+    spec: dict[str, Any],
+    source_path: Path,
+    content: str,
+    *,
+    output_default_temp: bool = False,
+) -> str | None:
+    save = bool(spec.get("save", False))
+    if not save and not output_default_temp:
+        return None
+    if context.sample_save_dir is None:
+        if save:
+            logger = getattr(context, "logger", None)
+            if logger is not None and hasattr(logger, "warning"):
+                logger.warning(
+                    "IO save:true ignored: sample_save_dir is not set "
+                    "(Sample not materialized). File: %s",
+                    source_path,
+                )
+        return None
+    base_dir = Path(context.sample_save_dir)
+    if not save and output_default_temp:
+        base_dir = base_dir / ".temp"
+    base_dir.mkdir(parents=True, exist_ok=True)
+    module = context.module or spec.get("module")
+    filename = source_path.name if module is None else f"{source_path.name}@{module}"
+    target = base_dir / filename
+    target.write_text(content, encoding="utf-8")
+    return str(target)
 
 
 def _read_xslha_value(document: Any, block: str, entry: Any) -> Any:

@@ -49,9 +49,9 @@ class CsvAdapter:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
 
-        _save_copy_if_requested(context, spec, path, content)
-        if spec.get("save", False) and "name" in spec:
-            observables[str(spec["name"])] = str(path.resolve())
+        saved = _save_copy_if_requested(context, spec, path, content)
+        if saved and "name" in spec and bool(spec.get("save", False)):
+            observables[str(spec["name"])] = saved
         return observables
 
     def _read_sync(self, context: IOContext, spec: dict[str, Any]) -> dict[str, Any]:
@@ -82,9 +82,12 @@ class CsvAdapter:
 
         if source is None:
             source = _render_csv_table(columns, rows, header=_has_header(spec))
-        _save_copy_if_requested(context, spec, path, source, output_default_temp=True)
-        if spec.get("save", False) and "name" in spec:
-            observables[str(spec["name"])] = str(path.resolve())
+        saved = _save_copy_if_requested(context, spec, path, source, output_default_temp=True)
+        if saved and "name" in spec and bool(spec.get("save", False)):
+            observables[str(spec["name"])] = saved
+        elif saved and "name" in spec:
+            # V1: even save:false outputs land under .temp and expose path
+            observables[str(spec["name"])] = saved
         return observables
 
 
@@ -279,6 +282,14 @@ def _save_copy_if_requested(
     if not save and not output_default_temp:
         return None
     if context.sample_save_dir is None:
+        if save:
+            logger = getattr(context, "logger", None)
+            if logger is not None and hasattr(logger, "warning"):
+                logger.warning(
+                    "IO save:true ignored: sample_save_dir is not set "
+                    "(Sample not materialized). File: %s",
+                    source_path,
+                )
         return None
 
     base_dir = Path(context.sample_save_dir)
