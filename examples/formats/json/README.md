@@ -21,7 +21,7 @@ Behavior:
 - Output variables contribute observable `name: value` items.
 - Plain input variables are written to files and do not become observables.
 - Input variables with `expression` return their evaluated observable `name: value` items, matching Jarvis-HEP.
-- File spec names become observables only when `save: true`.
+- SAMPLE `save` policy is owned by Jarvis-HEP; Portal adapters only read/write variables.
 
 Jarvis-HEP alignment:
 

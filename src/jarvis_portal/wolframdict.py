@@ -319,9 +319,9 @@ def _format_float(value: float) -> str:
     if value == 0:
         return "0.0"
     magnitude = abs(value)
-    text = format(value, ".17g")
     if magnitude < 0.001 or magnitude > 1_000_000:
         return _format_scientific_number(value)
+    text = format(value, ".17g")
     if "." not in text:
         return f"{text}.0"
     return text

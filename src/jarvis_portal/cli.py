@@ -216,8 +216,7 @@ def render_manual(
                 "  Output variables contribute name: value items.",
                 "  Plain input variables are written to files and do not become observables.",
                 "  Expression input variables return their evaluated name: value items.",
-                "  A file spec name is returned only when save: true.",
-                "  Saved file spec names map to resolved absolute paths.",
+                "  SAMPLE save policy is owned by Jarvis-HEP, not Portal.",
                 "",
                 "Screen output:",
                 "  {",
@@ -287,7 +286,7 @@ def render_manual(
                 "  Returns the flat observable dictionary directly.",
                 "  Missing output entries return null in the printed JSON.",
                 "  Input variables with expression return their evaluated name: value items.",
-                "  A file spec name is returned only when save: true.",
+                "  SAMPLE save policy is owned by Jarvis-HEP, not Portal.",
             ]
         )
 
@@ -299,7 +298,6 @@ def _render_slha_manual(topic: str, *, dim_markers: bool = False) -> str:
     d2 = _cdots(2, dim=dim_markers)
     d4 = _cdots(4, dim=dim_markers)
     d6 = _cdots(6, dim=dim_markers)
-    format_name = "SLHA" if topic == "slha" else "xSLHA"
     if topic == "xslha":
         return "\n".join(
             [

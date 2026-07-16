@@ -2,7 +2,7 @@
 
 Jarvis-Portal's JSON adapter follows Jarvis-HEP's calculator IO JSON shape. A JSON input file spec can be copied from a Jarvis-HEP calculator `execution.input` item and passed to `JsonAdapter.write_input`; a JSON output file spec can be copied from `execution.output` and passed to `JsonAdapter.read_output`.
 
-Both methods return the observable dictionary itself. Its structure is deliberately simple and flat: JSON output variables contribute one `name: value` item where `name` is the variable's YAML `name` and `value` is the concrete value read from JSON. Plain JSON input variables are written to the input file and do not become observables. JSON input variables with `expression` return their evaluated `name: value` items, matching Jarvis-HEP `JsonInputFile`. An input or output file spec itself contributes its YAML `name` only when `save: true`; that file observable maps to the resolved absolute file path.
+Both methods return the observable dictionary itself. Its structure is deliberately simple and flat: JSON output variables contribute one `name: value` item where `name` is the variable's YAML `name` and `value` is the concrete value read from JSON. Plain JSON input variables are written to the input file and do not become observables. JSON input variables with `expression` return their evaluated `name: value` items, matching Jarvis-HEP `JsonInputFile`. SAMPLE `save` policy is owned by Jarvis-HEP; Portal adapters do not emit file-path observables or perform SAMPLE copies.
 
 Jarvis-HEP still owns full task YAML parsing, workflow execution, runtime path expansion, parameter sampling, and expression evaluation. Portal owns the file-format behavior after a caller has selected a JSON file spec and supplied concrete runtime values.
 

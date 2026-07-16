@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from pathlib import Path
 from typing import Any
 
 from jarvis_portal.context import IOContext
@@ -25,7 +24,6 @@ class XSLHAAdapter:
     def _read_sync(self, context: IOContext, spec: dict[str, Any]) -> dict[str, Any]:
         xslha = _import_xslha()
         path = context.path(spec["path"])
-        source = path.read_text(encoding=spec.get("encoding", "utf-8")) if path.exists() else ""
         document = xslha.read(str(path))
         observables: dict[str, Any] = {}
         for variable in spec.get("variables", []):

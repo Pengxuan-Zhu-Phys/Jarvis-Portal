@@ -58,12 +58,7 @@ class WolframAdapter:
 
     def _read_sync(self, context: IOContext, spec: dict[str, Any]) -> dict[str, Any]:
         path = context.path(spec["path"])
-        source = path.read_text(encoding="utf-8") if path.exists() else None
-        payload = (
-            _read_wolfram_document_from_text(source, path, context=context)
-            if source is not None
-            else _read_wolfram_document(path, context=context)
-        )
+        payload = _read_wolfram_document(path, context=context)
         observables: dict[str, Any] = {}
         for variable in spec.get("variables", []):
             name = variable["name"]

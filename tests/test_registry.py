@@ -4,12 +4,20 @@ from jarvis_portal import MissingAdapterError, create_default_registry, create_e
 from jarvis_portal.core.registry import IORegistry
 from jarvis_portal.v1 import (
     EXPOSED_FORMATS as V1_EXPOSED,
+)
+from jarvis_portal.v1 import (
     create_default_registry as v1_create_default,
+)
+from jarvis_portal.v1 import (
     create_entry_point_registry as v1_create_entry,
 )
 from jarvis_portal.v2 import (
     EXPOSED_FORMATS as V2_EXPOSED,
+)
+from jarvis_portal.v2 import (
     create_default_registry as v2_create_default,
+)
+from jarvis_portal.v2 import (
     create_entry_point_registry as v2_create_entry,
 )
 

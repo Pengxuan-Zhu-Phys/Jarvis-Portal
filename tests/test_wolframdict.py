@@ -134,3 +134,15 @@ def test_project_example_output_roundtrips():
     assert payload["SmallValue"] == 2.5e-6
     assert payload["Converged"] is True
     assert wolframdict.loads(wolframdict.dumps(payload, indent=2)) == payload
+
+
+def test_dumps_rejects_non_finite_floats():
+    with pytest.raises(ValueError, match="Non-finite"):
+        wolframdict.dumps({"x": float("nan")})
+    with pytest.raises(ValueError, match="Non-finite"):
+        wolframdict.dumps({"x": float("inf")})
+
+
+def test_dumps_rejects_unsupported_types():
+    with pytest.raises(TypeError, match="not Wolfram serializable"):
+        wolframdict.dumps({"x": object()})

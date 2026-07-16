@@ -146,7 +146,7 @@ def test_cli_man_json_prints_manual(capsys):
     assert "cdot" not in captured.out
     assert "write_input" not in captured.out
     assert "read_output" not in captured.out
-    assert "resolved absolute paths" in captured.out
+    assert "SAMPLE save policy is owned by Jarvis-HEP" in captured.out
 
 
 def test_cli_man_json_can_dim_cdot_markers():

@@ -20,7 +20,7 @@ Behavior:
 - Auto-unpack: a single-element column list is returned as a scalar.
 - Missing data causes the variable to be omitted from observables entirely.
 - Input variables with `expression` return their evaluated observable `name: value` items.
-- File spec names become observables only when `save: true`.
+- SAMPLE `save` policy is owned by Jarvis-HEP; Portal adapters only read/write variables.
 
 Spec-level options:
 

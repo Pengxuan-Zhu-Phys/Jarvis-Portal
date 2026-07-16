@@ -25,7 +25,7 @@ The screen output is always the observable dictionary itself:
 
 The observable dictionary is flat. It must not contain nested direction groups such as `input` or `output`, and the CLI must not print auxiliary `details`, logs, wrapper keys, or adapter metadata to stdout.
 
-For Jarvis-HEP IO specs, output variables contribute `name: value` items. Plain input variables are written to files and do not become observables. Input variables with `expression` contribute their evaluated `name: value` items when an evaluator is available. An input or output file spec itself contributes its YAML `name` only when `save: true`; that file observable maps to the resolved absolute file path.
+For Jarvis-HEP IO specs, output variables contribute `name: value` items. Plain input variables are written to files and do not become observables. Input variables with `expression` contribute their evaluated `name: value` items when an evaluator is available. SAMPLE `save` copies and file-path observables are owned by Jarvis-HEP, not by Portal adapters.
 
 ## Accepted YAML
 
