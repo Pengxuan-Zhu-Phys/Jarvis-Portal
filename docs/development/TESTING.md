@@ -8,7 +8,8 @@ Current test files cover:
 - JSON nested write/read behavior
 - CSV/TSV/DAT table write/read behavior
 - Wolfram adapter write/read behavior and `wolframdict` serialization
-- SLHA adapter write/read (shared adapter; used by V2 surface)
+- SLHA adapter write/read (shared adapter; used by V2 surface), including the SPheno GM spectrum fixture
+- xSLHA adapter output reads (blocks, `DECAY`, `DECAY1L`) on the same SPheno GM fixture
 - format example directories and YAML shape checks (including `slha` / `xslha`)
 - CLI YAML parsing, output rendering, version output, and error handling
 
@@ -41,11 +42,13 @@ tests/test_table_adapters.py
 tests/test_wolfram_adapter.py
 tests/test_wolframdict.py
 tests/test_slha_adapter.py
+tests/test_xslha_adapter.py
 tests/test_format_examples.py
 tests/test_cli.py
 ```
 
-Future adapters follow the same pattern, for example `tests/test_xslha_adapter.py` (xSLHA currently has registry/example coverage; dedicated adapter tests are a known gap).
+The SPheno Georgi-Machacek spectrum fixture lives at
+`examples/formats/xslha/SPheno.spc.GM@SPhenoGM` and is shared by SLHA and xSLHA tests.
 
 When asserting default formats, pin the surface:
 

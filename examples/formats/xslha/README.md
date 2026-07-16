@@ -16,6 +16,11 @@ pip install Jarvis-HEP-Portal
 
 Legacy install tags such as `Jarvis-HEP-Portal[xslha]` remain as empty aliases for older install lines.
 
+Sample files:
+
+- `output.xslha` — tiny hand-written card for docs and lightweight checks
+- `SPheno.spc.GM@SPhenoGM` — full SPhenoSARAH Georgi-Machacek spectrum (blocks, tree-level `DECAY`, and `DECAY1L`); used by the adapter test suite
+
 Behavior:
 
 - `read_output` reads xSLHA blocks, decay widths, decay branching ratios, and one-loop decay values where supported by the `xslha` package.

@@ -1,8 +1,13 @@
-"""SLHA adapter integration (shared adapter; used by V2 surface)."""
+"""SLHA adapter tests (shared adapter; exposed on V2 surface).
+
+Uses the real SPheno Georgi-Machacek spectrum file under examples/formats/xslha/
+as the primary fixture, plus a small in-memory card for action edge cases.
+"""
 
 from __future__ import annotations
 
 import asyncio
+import shutil
 from pathlib import Path
 
 import pytest
@@ -11,15 +16,225 @@ from jarvis_portal.adapters.slha import SLHAAdapter
 from jarvis_portal.context import IOContext
 from jarvis_portal.v2 import create_default_registry
 
+ROOT = Path(__file__).resolve().parents[1]
+SPHENO_GM = ROOT / "examples" / "formats" / "xslha" / "SPheno.spc.GM@SPhenoGM"
+
+# Ground truth from SPheno.spc.GM@SPhenoGM (SPhenoSARAH GM output).
+MASS_HH1 = 66.9955873
+MASS_HH2 = 124.805009
+MINPAR_LAM2 = 0.180888642
+MINPAR_MH1IN = 124.805009
+MINPAR_SH = 0.281485998
+WIDTH_HH1 = 7.00892957e-05
+WIDTH_HH2 = 4.02268736e-03
+BR_HH2_BB = 0.574560898
+BR_HH1_GAMGAM = 1.0
+YU_33 = 1.03398636
+
 MINIMAL_SLHA = """\
 Block MASS
    25  125.0  # higgs
 Block MINPAR
    1   0.1
+   3   @TB@
 """
 
 
-def test_slha_write_replace_and_read(tmp_path: Path):
+def _copy_spheno(tmp_path: Path) -> Path:
+    assert SPHENO_GM.is_file(), f"missing fixture: {SPHENO_GM}"
+    dest = tmp_path / "SPheno.spc.GM"
+    shutil.copyfile(SPHENO_GM, dest)
+    return dest
+
+
+def test_v2_registry_get_slha():
+    registry = create_default_registry()
+    adapter = registry.get("SLHA", "input")
+    assert adapter.format_name == "SLHA"
+    adapter_out = registry.get("SLHA", "output")
+    assert adapter_out.format_name == "SLHA"
+
+
+def test_slha_read_spheno_gm_mass_and_minpar():
+    adapter = SLHAAdapter()
+    context = IOContext()
+
+    observables = asyncio.run(
+        adapter.read_output(
+            context,
+            {
+                "path": str(SPHENO_GM),
+                "variables": [
+                    {"name": "mh1", "block": "MASS", "entry": 25},
+                    {"name": "mh2", "block": "MASS", "entry": 35},
+                    {"name": "lam2", "block": "MINPAR", "entry": 2},
+                    {"name": "mh1in", "block": "MINPAR", "entry": 10},
+                    {"name": "sH", "block": "MINPAR", "entry": 14},
+                    {"name": "yt", "block": "YU", "entry": [3, 3]},
+                ],
+            },
+        )
+    )
+
+    assert float(observables["mh1"]) == pytest.approx(MASS_HH1)
+    assert float(observables["mh2"]) == pytest.approx(MASS_HH2)
+    assert float(observables["lam2"]) == pytest.approx(MINPAR_LAM2)
+    assert float(observables["mh1in"]) == pytest.approx(MINPAR_MH1IN)
+    assert float(observables["sH"]) == pytest.approx(MINPAR_SH)
+    assert float(observables["yt"]) == pytest.approx(YU_33)
+
+
+def test_slha_read_spheno_gm_decays():
+    adapter = SLHAAdapter()
+    context = IOContext()
+
+    observables = asyncio.run(
+        adapter.read_output(
+            context,
+            {
+                "path": str(SPHENO_GM),
+                "variables": [
+                    {"name": "h1_width", "block": "DECAY", "entry": 25},
+                    {"name": "h2_width", "block": "DECAY", "entry": 35},
+                    {"name": "h1_to_gamgam", "block": "DECAY", "entry": [25, 22, 22]},
+                    {"name": "h2_to_bb", "block": "DECAY", "entry": [35, 5, -5]},
+                    {"name": "h2_missing_mode", "block": "DECAY", "entry": [35, 999, -999]},
+                ],
+            },
+        )
+    )
+
+    assert float(observables["h1_width"]) == pytest.approx(WIDTH_HH1)
+    assert float(observables["h2_width"]) == pytest.approx(WIDTH_HH2)
+    assert float(observables["h1_to_gamgam"]) == pytest.approx(BR_HH1_GAMGAM)
+    assert float(observables["h2_to_bb"]) == pytest.approx(BR_HH2_BB)
+    assert float(observables["h2_missing_mode"]) == pytest.approx(0.0)
+
+
+def test_slha_write_operations_on_spheno_gm(tmp_path: Path):
+    path = _copy_spheno(tmp_path)
+    adapter = SLHAAdapter()
+    context = IOContext()
+
+    async def _run():
+        await adapter.write_input(
+            context,
+            {
+                "path": str(path),
+                "operations": [
+                    {"name": "mh1in", "block": "MINPAR", "entry": 10, "value": 125.0},
+                    {"op": "set", "name": "sH", "block": "MINPAR", "entry": 14, "value": 0.3},
+                    {"name": "lam2", "block": "MINPAR", "entry": 2},  # value from data
+                ],
+            },
+            {"lam2": 0.25},
+        )
+        return await adapter.read_output(
+            context,
+            {
+                "path": str(path),
+                "variables": [
+                    {"name": "mh1in", "block": "MINPAR", "entry": 10},
+                    {"name": "sH", "block": "MINPAR", "entry": 14},
+                    {"name": "lam2", "block": "MINPAR", "entry": 2},
+                    # spectrum masses should be unchanged by MINPAR-only edits
+                    {"name": "mh1", "block": "MASS", "entry": 25},
+                ],
+            },
+        )
+
+    observables = asyncio.run(_run())
+    assert float(observables["mh1in"]) == pytest.approx(125.0)
+    assert float(observables["sH"]) == pytest.approx(0.3)
+    assert float(observables["lam2"]) == pytest.approx(0.25)
+    assert float(observables["mh1"]) == pytest.approx(MASS_HH1)
+
+
+def test_slha_write_slha_action_on_spheno_gm(tmp_path: Path):
+    path = _copy_spheno(tmp_path)
+    adapter = SLHAAdapter()
+    context = IOContext()
+
+    async def _run():
+        await adapter.write_input(
+            context,
+            {
+                "path": str(path),
+                "actions": [
+                    {
+                        "type": "SLHA",
+                        "variables": [
+                            {"name": "lam2", "block": "MINPAR", "entry": 2, "value": 0.2},
+                            {"name": "mHin", "block": "MINPAR", "entry": 12, "value": 400.0},
+                        ],
+                    },
+                ],
+            },
+            {},
+        )
+        return await adapter.read_output(
+            context,
+            {
+                "path": str(path),
+                "variables": [
+                    {"name": "lam2", "block": "MINPAR", "entry": 2},
+                    {"name": "mHin", "block": "MINPAR", "entry": 12},
+                ],
+            },
+        )
+
+    observables = asyncio.run(_run())
+    assert float(observables["lam2"]) == pytest.approx(0.2)
+    assert float(observables["mHin"]) == pytest.approx(400.0)
+
+
+def test_slha_write_replace_action_placeholder(tmp_path: Path):
+    path = tmp_path / "card.slha"
+    path.write_text(MINIMAL_SLHA, encoding="utf-8")
+    adapter = SLHAAdapter()
+    context = IOContext()
+
+    async def _run():
+        await adapter.write_input(
+            context,
+            {
+                "path": str(path),
+                "actions": [
+                    {
+                        "type": "Replace",
+                        "variables": [
+                            {"name": "tanbeta", "placeholder": "@TB@", "value": 10.0},
+                        ],
+                    },
+                    {
+                        "type": "SLHA",
+                        "variables": [
+                            {"name": "m0", "block": "MINPAR", "entry": 1, "value": 1000.0},
+                        ],
+                    },
+                ],
+            },
+            {},
+        )
+        return await adapter.read_output(
+            context,
+            {
+                "path": str(path),
+                "variables": [
+                    {"name": "tanbeta", "block": "MINPAR", "entry": 3},
+                    {"name": "m0", "block": "MINPAR", "entry": 1},
+                    {"name": "mH", "block": "MASS", "entry": 25},
+                ],
+            },
+        )
+
+    observables = asyncio.run(_run())
+    assert float(observables["tanbeta"]) == pytest.approx(10.0)
+    assert float(observables["m0"]) == pytest.approx(1000.0)
+    assert float(observables["mH"]) == pytest.approx(125.0)
+
+
+def test_slha_write_replace_text_operation(tmp_path: Path):
     path = tmp_path / "card.slha"
     path.write_text(MINIMAL_SLHA, encoding="utf-8")
     adapter = SLHAAdapter()
@@ -31,7 +246,46 @@ def test_slha_write_replace_and_read(tmp_path: Path):
             {
                 "path": str(path),
                 "operations": [
-                    {"op": "set", "name": "mH", "block": "MASS", "entry": 25, "value": 126.5},
+                    {
+                        "op": "replace_text",
+                        "name": "tanbeta",
+                        "placeholder": "@TB@",
+                        "value": 12.5,
+                    },
+                    {"name": "m0", "block": "MINPAR", "entry": 1, "value": 500.0},
+                ],
+            },
+            {},
+        )
+        return await adapter.read_output(
+            context,
+            {
+                "path": str(path),
+                "variables": [
+                    {"name": "tanbeta", "block": "MINPAR", "entry": 3},
+                    {"name": "m0", "block": "MINPAR", "entry": 1},
+                ],
+            },
+        )
+
+    observables = asyncio.run(_run())
+    assert float(observables["tanbeta"]) == pytest.approx(12.5)
+    assert float(observables["m0"]) == pytest.approx(500.0)
+
+
+def test_slha_write_operations_value_from_data(tmp_path: Path):
+    path = tmp_path / "card.slha"
+    path.write_text(MINIMAL_SLHA.replace("   3   @TB@\n", ""), encoding="utf-8")
+    adapter = SLHAAdapter()
+    context = IOContext()
+
+    async def _run():
+        await adapter.write_input(
+            context,
+            {
+                "path": str(path),
+                "operations": [
+                    {"op": "set", "name": "mH", "block": "MASS", "entry": 25},
                 ],
             },
             {"mH": 126.5},
@@ -40,9 +294,7 @@ def test_slha_write_replace_and_read(tmp_path: Path):
             context,
             {
                 "path": str(path),
-                "variables": [
-                    {"name": "mH", "block": "MASS", "entry": 25},
-                ],
+                "variables": [{"name": "mH", "block": "MASS", "entry": 25}],
             },
         )
 
@@ -50,9 +302,36 @@ def test_slha_write_replace_and_read(tmp_path: Path):
     assert float(observables["mH"]) == pytest.approx(126.5)
 
 
-def test_v2_registry_get_slha():
-    registry = create_default_registry()
-    adapter = registry.get("SLHA", "input")
-    assert adapter.format_name == "SLHA"
-    adapter_out = registry.get("SLHA", "output")
-    assert adapter_out.format_name == "SLHA"
+def test_slha_read_missing_block_raises():
+    adapter = SLHAAdapter()
+    context = IOContext()
+
+    with pytest.raises(KeyError):
+        asyncio.run(
+            adapter.read_output(
+                context,
+                {
+                    "path": str(SPHENO_GM),
+                    "variables": [
+                        {"name": "x", "block": "NO_SUCH_BLOCK", "entry": 1},
+                    ],
+                },
+            )
+        )
+
+
+def test_slha_read_missing_file_raises(tmp_path: Path):
+    adapter = SLHAAdapter()
+    context = IOContext()
+    missing = tmp_path / "does-not-exist.slha"
+
+    with pytest.raises(FileNotFoundError):
+        asyncio.run(
+            adapter.read_output(
+                context,
+                {
+                    "path": str(missing),
+                    "variables": [{"name": "mh", "block": "MASS", "entry": 25}],
+                },
+            )
+        )
