@@ -4,11 +4,12 @@ Tests live under `tests/` and use `pytest`.
 
 Current test files cover:
 
-- registry registration, lookup, duplicate handling, and missing adapter errors
+- registry registration, lookup, duplicate handling, missing adapter errors, and **V1 vs V2 surface** format allow-lists
 - JSON nested write/read behavior
 - CSV/TSV/DAT table write/read behavior
 - Wolfram adapter write/read behavior and `wolframdict` serialization
-- format example directories and YAML shape checks
+- SLHA adapter write/read (shared adapter; used by V2 surface)
+- format example directories and YAML shape checks (including `slha` / `xslha`)
 - CLI YAML parsing, output rendering, version output, and error handling
 
 ## Running Tests
@@ -18,6 +19,8 @@ Run all tests:
 ```bash
 python -m pytest
 ```
+
+Core dependencies include `pyslha` and `xslha`, so the full suite (including SLHA tests) runs with `pip install -e ".[dev]"` alone.
 
 Run a single file:
 
@@ -37,50 +40,54 @@ tests/test_json_adapter.py
 tests/test_table_adapters.py
 tests/test_wolfram_adapter.py
 tests/test_wolframdict.py
+tests/test_slha_adapter.py
 tests/test_format_examples.py
 tests/test_cli.py
 ```
 
-Future adapters follow the same pattern, for example `tests/test_slha_adapter.py` and `tests/test_xslha_adapter.py`.
+Future adapters follow the same pattern, for example `tests/test_xslha_adapter.py` (xSLHA currently has registry/example coverage; dedicated adapter tests are a known gap).
+
+When asserting default formats, pin the surface:
+
+- top-level / V1: `from jarvis_portal import create_default_registry`
+- V2 (includes SLHA/xSLHA): `from jarvis_portal.v2 import create_default_registry`
 
 Keep tests close to observable behavior:
 
 - registry input and output lookup
 - written file content
 - returned output dictionaries
-- missing dependency errors
+- missing dependency errors when a library is absent at call time
 - invalid spec errors where the adapter owns validation
 
 ## Required Tests For Every Adapter
 
 Every adapter should have tests for:
 
-- registration and lookup through `IORegistry` or `create_default_registry`
+- registration and lookup through `IORegistry` or the relevant surface's `create_default_registry`
 - a format example directory under `examples/formats/<format>/`
 - valid `jarvis-hep.yaml` and `adapter-spec.yaml` example files
 - at least one successful `write_input` case when the adapter supports input
 - at least one successful `read_output` case when the adapter supports output
 - path handling through `IOContext`
 - clear behavior for missing or unsupported fields that the adapter owns
-- missing optional dependency behavior, if the adapter requires an optional package
+- missing dependency behavior, if the adapter lazy-imports a format library
 
 For output-only adapters, test that `write_input` raises the documented error if the method is intentionally unsupported.
 
-## Optional Dependency Strategy
+## Dependency Strategy
 
-Optional HEP dependencies must not be required for the base test suite.
+`pyslha` and `xslha` are **core** package dependencies. Do not skip SLHA tests with `importorskip` under normal CI.
 
-Recommended pattern:
+If a future format keeps a true optional dependency, use:
 
 ```python
-pytest.importorskip("pyslha")
+pytest.importorskip("optional_package")
 ```
 
-Use this when the test needs the real optional package.
+and keep lightweight tests that cover the installation-hint error path when the package is missing.
 
-Also include lightweight tests that monkeypatch the import path or call the adapter in an environment without the dependency when practical, so the installation hint remains covered.
-
-Base CI currently installs `.[dev]`, not `.[dev,all]`, so tests requiring optional packages should be skipped unless CI is explicitly changed to install those extras.
+Base CI installs `.[dev]`, which pulls core runtime deps via the editable install.
 
 ## Temporary Files
 

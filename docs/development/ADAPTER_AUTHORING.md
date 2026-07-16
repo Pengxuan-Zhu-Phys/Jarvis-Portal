@@ -41,7 +41,7 @@ Adapters may:
 - parse and serialize their own file format
 - create parent directories for files they write
 - return format-derived values from `read_output`
-- raise clear installation errors for missing optional dependencies
+- raise clear installation errors if a format library is missing at call time
 - accept format-specific fields in `spec`, such as `block`, `entry`, `encoding`, or `operations`
 
 ## What Adapters May Not Do
@@ -50,12 +50,12 @@ Adapters should not:
 
 - parse Jarvis-HEP YAML IO blocks
 - expand Jarvis-HEP path markers such as `&J`, `@PackID`, `@SampleID`, or `@Sdir`
-- evaluate expressions such as `x * Pi`
+- evaluate expressions such as `x * Pi` (unless the caller passed an evaluator on `IOContext` and the adapter is explicitly designed to use it)
 - decide which variables a workflow should read or write
 - construct Jarvis-HEP sample contexts
-- decide save, copy, or archive policy
+- decide save, copy, or archive policy (no SAMPLE save/copy side effects)
 - call Jarvis-HEP loggers or IO managers directly instead of using `IOContext`
-- make optional HEP dependencies required for importing `jarvis_portal`
+- make heavy format libraries required just to import `jarvis_portal` (lazy import at use time is preferred)
 
 ## Registering Adapters
 
@@ -74,7 +74,7 @@ Use `override=True` only when intentionally replacing an existing adapter:
 registry.register("Example", NewExampleAdapter(), "both", override=True)
 ```
 
-For the package default registry:
+For the package default registry (**V1** surface at top level):
 
 ```python
 from jarvis_portal import register
@@ -82,7 +82,18 @@ from jarvis_portal import register
 register("Example", ExampleAdapter(), "both")
 ```
 
-Built-in adapters are registered by `jarvis_portal.builtins.register_builtins`.
+For the **V2** surface:
+
+```python
+from jarvis_portal.v2 import register
+
+register("Example", ExampleAdapter(), "both")
+```
+
+Built-in adapters are registered by:
+
+- V1: `jarvis_portal.v1.builtins.register_builtins` (also re-exported as `jarvis_portal.builtins`)
+- V2: `jarvis_portal.v2.builtins.register_builtins`
 
 ## Entry Point Discovery
 
@@ -95,27 +106,42 @@ csv = "jarvis_portal.adapters.csv:CsvAdapter"
 tsv = "jarvis_portal.adapters.tsv:TsvAdapter"
 dat = "jarvis_portal.adapters.dat:DatAdapter"
 wolfram = "jarvis_portal.adapters.wolfram:WolframAdapter"
+slha = "jarvis_portal.adapters.slha:SLHAAdapter"
+xslha = "jarvis_portal.adapters.xslha:XSLHAAdapter"
 ```
 
-Only tested formats should be listed here. Adapter code may exist in the repository before it is exposed, but Jarvis-HEP will discover anything listed under this group.
+Only formats that are ready for discovery should be listed here. Adapter code may exist in the repository before it is exposed via a surface's allow-list.
 
-Jarvis-Portal exposes discovery helpers:
+Jarvis-Portal exposes discovery helpers per product surface:
 
 ```python
-from jarvis_portal import create_entry_point_registry, discover_entry_points
+# V1 (default top-level) — base formats only
+from jarvis_portal import create_entry_point_registry
 
 registry = create_entry_point_registry()
+
+# V2 — base formats + SLHA/xSLHA
+from jarvis_portal.v2 import create_entry_point_registry as create_v2_registry
+
+v2_registry = create_v2_registry()
 ```
 
-`create_entry_point_registry()` returns a fresh registry with built-ins plus installed adapter entry points from `jarvishep.io` whose entry point names are listed in `EXPOSED_FORMATS`. `discover_entry_points(registry)` loads entry points into an existing registry.
+`create_entry_point_registry()` returns a fresh registry with that surface's built-ins plus installed adapter entry points from `jarvishep.io` whose entry point names are listed in that surface's `EXPOSED_FORMATS`. `discover_entry_points(registry)` (from `jarvis_portal.core.registry`) loads entry points into an existing registry.
 
-`EXPOSED_FORMATS` is the public allow-list Jarvis-HEP should see. It is defined in `jarvis_portal/registry.py` and currently contains `json`, `csv`, `tsv`, `dat`, and `wolfram`. Add a format there only after its adapter behavior is tested, and keep this document in sync when the constant changes.
+`EXPOSED_FORMATS` is the public allow-list for a product surface:
+
+| Surface | Location | Formats |
+|---------|----------|---------|
+| V1 | `jarvis_portal.v1.registry.EXPOSED_FORMATS` | `json`, `csv`, `tsv`, `dat`, `wolfram` |
+| V2 | `jarvis_portal.v2.registry.EXPOSED_FORMATS` | above + `slha`, `xslha` |
+
+Add a format to a surface's `EXPOSED_FORMATS` and builtins only after its adapter behavior is tested, and keep this document in sync when the constants change.
 
 Discovery defaults to `on_error="warn"`: broken or stale entry points are skipped with a `RuntimeWarning` instead of preventing Jarvis-HEP from starting. Use `on_error="raise"` in strict tests.
 
-Development tools can pass `allowed_formats=None` to load every installed entry point, including hidden or experimental ones. Jarvis-HEP should use the default.
+Development tools can pass `allowed_formats=None` to load every installed entry point, including experimental ones. Jarvis-HEP should use the default for its target surface (V1 or V2).
 
-Jarvis-HEP should use `create_entry_point_registry()` when it wants all IO formats provided by the installed `Jarvis-HEP-Portal` package without hard-coding format names. Keep Jarvis-HEP-owned formats such as `File` registered on the Jarvis-HEP side.
+Jarvis-HEP V1 should keep using top-level `create_entry_point_registry()`. Jarvis-HEP V2 should import from `jarvis_portal.v2`. Keep Jarvis-HEP-owned formats such as `File` registered on the Jarvis-HEP side.
 
 Third-party packages should use the same entry point group.
 

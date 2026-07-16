@@ -10,7 +10,7 @@ Its main purpose is to provide a small, stable layer that Jarvis-HEP can call wh
 - Define a small adapter interface for input writing and output reading.
 - Provide runtime context objects that let callers pass path resolution, logging, and blocking-work execution behavior into adapters.
 - Ship built-in adapters only after their behavior is tested.
-- Keep untested optional adapters hidden from the registry until they are ready for Jarvis-HEP.
+- Expose formats only through the product surface (`v1` or `v2`) that is ready for that consumer.
 - Leave room for future adapters for ROOT, HepMC, LHE, YODA, SPheno, MadGraph cards, and other HEP calculator formats.
 - Serve YAML-driven Jarvis workflows through Jarvis-HEP without taking ownership of YAML parsing or runtime semantics.
 
@@ -37,9 +37,29 @@ Jarvis-Portal owns format behavior:
 
 Jarvis-HEP should prepare concrete adapter specs and data values, then call Jarvis-Portal. Jarvis-Portal should not parse Jarvis-HEP YAML blocks or infer workflow policy.
 
+Adapters perform variable-level read/write for their format only. They must not implement sample save/copy/archive side effects; that policy stays in Jarvis-HEP.
+
+## Product Surfaces (V1 / V2)
+
+Adapters are shared under `jarvis_portal.adapters`. Interface factories are versioned so Jarvis-HEP V1 and V2 can pin different format allow-lists without sharing process-local registry state.
+
+| Surface | Import | Default formats |
+|---------|--------|-----------------|
+| **V1** (top-level and `jarvis_portal.v1`) | `from jarvis_portal import create_entry_point_registry` | JSON, CSV, TSV, DAT, Wolfram |
+| **V2** | `from jarvis_portal.v2 import create_entry_point_registry` | above **+ SLHA, xSLHA** |
+
+Layout:
+
+- `jarvis_portal.core.registry`: shared `IORegistry` container, entry-point discovery, `IOAdapter` protocol
+- `jarvis_portal.v1`: V1 builtins and factories (`EXPOSED_FORMATS` without SLHA/xSLHA)
+- `jarvis_portal.v2`: V2 builtins and factories (`EXPOSED_FORMATS` includes SLHA/xSLHA)
+- `jarvis_portal` top-level: re-exports the **V1** factories for backward compatibility
+
+Do not call V1 factory functions from V2 code (or vice versa).
+
 ## Registry Architecture
 
-The registry is implemented by `jarvis_portal.registry.IORegistry`.
+The registry container is `jarvis_portal.core.registry.IORegistry` (also re-exported as `jarvis_portal.IORegistry`).
 
 Adapters are registered by format name and direction:
 
@@ -55,7 +75,11 @@ Format lookup is case-insensitive. Direction lookup accepts:
 
 When a direction-specific adapter is not found, the registry falls back to a `both` adapter for the same format. If no adapter is found, `MissingAdapterError` reports the requested format and the available formats for that direction.
 
-`create_default_registry()` returns a fresh registry populated by `register_builtins()`. `create_entry_point_registry()` returns a fresh registry populated by built-ins plus installed `jarvishep.io` entry points that are allowed by `EXPOSED_FORMATS`. Broken entry points are skipped with a warning by default, and strict callers can pass `on_error="raise"`. Jarvis-HEP should use the entry point registry when it wants new Portal IO formats to become available after only upgrading `Jarvis-HEP-Portal`; newly developed formats must be added to `EXPOSED_FORMATS` before Jarvis-HEP can see them. Module-level helpers such as `get()`, `register()`, and `available_formats()` use a process-local default registry.
+`create_default_registry()` returns a fresh registry populated by the surface's `register_builtins()`. `create_entry_point_registry()` returns a fresh registry populated by built-ins plus installed `jarvishep.io` entry points allowed by that surface's `EXPOSED_FORMATS`. Broken entry points are skipped with a warning by default; strict callers can pass `on_error="raise"`.
+
+Jarvis-HEP should use the entry-point registry for the surface it targets (`jarvis_portal` / V1, or `jarvis_portal.v2`). Newly developed formats must be added to the appropriate surface's `EXPOSED_FORMATS` (and builtins) before that consumer can see them.
+
+Module-level helpers such as `get()`, `register()`, and `available_formats()` use a process-local default registry **for that surface only**.
 
 ## IOContext Role
 
@@ -81,7 +105,7 @@ Adapters should use `context.run_blocking(...)` around synchronous file or parse
 
 ## Adapter Interface Role
 
-The adapter protocol is `jarvis_portal.registry.IOAdapter`.
+The adapter protocol is `jarvis_portal.core.registry.IOAdapter` (re-exported as `jarvis_portal.IOAdapter`).
 
 Adapters expose:
 
@@ -96,7 +120,7 @@ The registry does not enforce inheritance. Any object with the expected attribut
 
 ## Built-In Adapters
 
-Current built-ins are registered in `jarvis_portal.builtins.register_builtins`.
+Base formats (V1 and V2), registered via `jarvis_portal.v1.builtins` / `jarvis_portal.v2.builtins`:
 
 - `JSON`: reads and writes JSON documents. Supports nested entries using dot-separated paths such as `settings.model.mass`.
 - `CSV`: reads and writes comma-separated tables with optional header rows and column/row addressing.
@@ -104,7 +128,14 @@ Current built-ins are registered in `jarvis_portal.builtins.register_builtins`.
 - `DAT`: reads and writes whitespace-separated tables; supports explicit `columns` and a `comment` character for headerless files.
 - `Wolfram`: reads and writes Wolfram Language Association (`.wl`) documents. Supports the same dotted entry paths as JSON, plus numeric list indexing.
 
-SLHA/xSLHA code may exist in the repository during development, but it must not be registered or exposed through `jarvishep.io` until it has dedicated tests and examples.
+HEP formats (V2 only):
+
+- `SLHA`: input and output via `pyslha` (core dependency). Supports Jarvis-HEP-style Replace/SLHA actions and block/entry variables.
+- `xSLHA`: output-only via `xslha` (core dependency). Reads blocks, decays, and related values; `write_input` is unsupported.
+
+`pyslha` and `xslha` ship as core package dependencies. Legacy install extras `[slha]` / `[xslha]` / `[all]` remain as empty aliases for older install lines.
+
+Adapter modules are always importable from `jarvis_portal.adapters`; only the product surface decides whether they appear on the default registry.
 
 ## CLI Role
 

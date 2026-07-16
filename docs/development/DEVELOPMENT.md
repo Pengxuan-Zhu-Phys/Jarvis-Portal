@@ -33,39 +33,40 @@ python -m pip install -e ".[dev]"
 
 This installs the package plus the current development tools declared in `pyproject.toml`: `pytest`, `ruff`, `build`, and `twine`.
 
-## Optional Extras
+Core runtime dependencies (`PyYAML`, `pyslha`, `xslha`) are installed with the package. No separate HEP extras are required for SLHA/xSLHA.
 
-Jarvis-Portal keeps HEP format dependencies optional so the built-in adapters and registry layers can be used without heavier format packages. JSON, CSV, TSV, DAT, and Wolfram are registered and exposed to Jarvis-HEP with no optional dependencies; SLHA and xSLHA remain hidden until their behavior is tested.
+## Dependencies And Extras
 
-Available extras:
+Core dependencies (always installed):
 
-```bash
-python -m pip install -e ".[slha]"
-python -m pip install -e ".[xslha]"
-python -m pip install -e ".[all]"
-```
+- `PyYAML` — YAML used by the CLI and examples
+- `pyslha` — SLHA adapter
+- `xslha` — xSLHA adapter
 
-For full local development:
-
-```bash
-python -m pip install -e ".[dev,all]"
-```
-
-## Working Without Optional HEP Dependencies
-
-Optional adapter code imports its dependencies only when used directly:
-
-- `SLHAAdapter` requires `pyslha` and raises an installation hint if it is missing.
-- `XSLHAAdapter` requires `xslha` and raises an installation hint if it is missing.
-
-You can run the registry and all built-in adapter tests with only:
+Development extra:
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest
 ```
 
-Do not make optional HEP packages required for importing `jarvis_portal` or constructing the default registry.
+Legacy empty extras (no-op aliases for older install lines):
+
+```bash
+python -m pip install -e ".[slha]"   # no-op; pyslha is a core dep
+python -m pip install -e ".[xslha]"  # no-op; xslha is a core dep
+python -m pip install -e ".[all]"    # no-op
+```
+
+Prefer `pip install -e ".[dev]"` for day-to-day work.
+
+## Product Surfaces During Development
+
+| Surface | Import | Formats on default registry |
+|---------|--------|-----------------------------|
+| **V1** (top-level) | `from jarvis_portal import create_default_registry` | JSON, CSV, TSV, DAT, Wolfram |
+| **V2** | `from jarvis_portal.v2 import create_default_registry` | above + SLHA, xSLHA |
+
+When testing HEP formats, import from `jarvis_portal.v2`. Top-level factories stay on the historical V1 surface for Jarvis-HEP V1 compatibility.
 
 ## Running Tests
 
@@ -74,6 +75,8 @@ Run all tests:
 ```bash
 python -m pytest
 ```
+
+The full suite (including SLHA registry and adapter tests) runs with `.[dev]` only, because `pyslha` and `xslha` are core dependencies.
 
 Run one test file:
 
@@ -84,7 +87,7 @@ python -m pytest tests/test_json_adapter.py
 Run one test:
 
 ```bash
-python -m pytest tests/test_registry.py::test_default_registry_contains_builtin_formats
+python -m pytest tests/test_registry.py::test_v2_default_registry_includes_slha_and_xslha
 ```
 
 ## Linting
@@ -117,7 +120,6 @@ twine check dist/*
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pip install -e ".[dev,all]"
 jportal -v
 jportal file
 jportal man
@@ -146,4 +148,4 @@ Jarvis-Portal is intended to be called by Jarvis-HEP and other Jarvis runtime co
 
 Jarvis-HEP owns YAML IO block parsing, runtime path markers, expression evaluation, sample context construction, save/copy/archive policy, logging integration, IO manager integration, and deciding which variables are read or written.
 
-Jarvis-Portal owns format-specific behavior, adapter registration and lookup, JSON nested entry behavior, and future format-specific HEP IO logic. Untested format code must not be registered or exposed to Jarvis-HEP.
+Jarvis-Portal owns format-specific behavior, adapter registration and lookup, nested entry behavior for JSON/Wolfram, table IO, and SLHA/xSLHA format logic on the V2 surface. Untested format code must not be added to a surface's `EXPOSED_FORMATS` or default builtins until tests and examples exist.

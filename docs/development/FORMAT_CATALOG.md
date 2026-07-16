@@ -31,7 +31,7 @@ examples/formats/yoda/
 
 ## Required Files
 
-`README.md` explains the format-specific adapter behavior, supported directions, optional dependencies, and known limitations.
+`README.md` explains the format-specific adapter behavior, supported directions, dependencies, and known limitations.
 
 `jarvis-hep.yaml` shows the Jarvis-HEP-facing YAML shape. This file must stay aligned with Jarvis-HEP's current calculator IO configuration style.
 
@@ -43,15 +43,25 @@ Sample files should be small, deterministic, and readable. They should exercise 
 
 Every format should be independent:
 
-- adapter implementation in its own module or package area
-- built-in registration in `register_builtins()` or an entry point under `jarvishep.io`
+- adapter implementation in its own module under `jarvis_portal.adapters`
+- built-in registration on the appropriate product surface (`v1` and/or `v2`) or an entry point under `jarvishep.io`
 - tests in a dedicated test file or test class
 - example directory under `examples/formats/<format>/`
-- optional dependencies isolated to extras
-- no import-time dependency on optional HEP packages
+- heavy format libraries lazy-imported at use time when practical
 - no hidden coupling to another format adapter
 
 Shared helpers are allowed only when they remove real duplication and do not make one format depend on another format's parser.
+
+## Product Surfaces And Exposure
+
+Formats may ship as adapter code and examples before every product surface exposes them.
+
+| Surface | Default exposed formats |
+|---------|-------------------------|
+| **V1** (`jarvis_portal` / `jarvis_portal.v1`) | JSON, CSV, TSV, DAT, Wolfram |
+| **V2** (`jarvis_portal.v2`) | V1 formats + **SLHA**, **xSLHA** |
+
+`EXPOSED_FORMATS` lives in `jarvis_portal.v1.registry` and `jarvis_portal.v2.registry`. Entry points in `pyproject.toml` may list all package adapters; each surface's allow-list decides what `create_entry_point_registry()` loads by default.
 
 ## Jarvis-HEP Alignment
 
@@ -119,20 +129,20 @@ This is not a replacement for full Jarvis-HEP task YAML. It is the selected file
 
 For every new format:
 
-1. Add or update the adapter implementation.
-2. Add the format to the registry only for supported directions.
-3. Add optional dependencies to a dedicated extra when needed.
-4. Add tests for registration, success cases, error cases, and missing optional dependencies.
+1. Add or update the adapter implementation under `jarvis_portal.adapters`.
+2. Add the format to the appropriate surface's builtins only for supported directions.
+3. Add a core dependency, or a dedicated optional extra, when a format library is required.
+4. Add tests for registration, success cases, error cases, and missing-dependency paths when applicable.
 5. Add `examples/formats/<format>/README.md`.
 6. Add `examples/formats/<format>/jarvis-hep.yaml`.
 7. Add `examples/formats/<format>/adapter-spec.yaml`.
 8. Add small input/output sample files.
-9. Add the format to `register_builtins()` or `jarvishep.io` entry points only after tests pass.
+9. Add a `jarvishep.io` entry point and the surface's `EXPOSED_FORMATS` entry only after tests pass.
 10. Update docs and README links if the format becomes user-facing.
 
 ## Current Format Directories
 
-Exposed formats (registered as built-ins and listed in `EXPOSED_FORMATS`):
+### Exposed on V1 and V2
 
 - [JSON](../../examples/formats/json/README.md) — [usage](JSON_FORMAT.md)
 - [CSV](../../examples/formats/csv/README.md) — [usage](TABLE_FORMATS.md)
@@ -140,7 +150,11 @@ Exposed formats (registered as built-ins and listed in `EXPOSED_FORMATS`):
 - [DAT](../../examples/formats/dat/README.md) — [usage](TABLE_FORMATS.md)
 - [Wolfram](../../examples/formats/wolfram/README.md) — [usage](WOLFRAM_FORMAT.md)
 
-Development-only formats (example directories exist, adapters are not exposed through the registry):
+### Exposed on V2 only
 
-- [SLHA](../../examples/formats/slha/README.md)
-- [xSLHA](../../examples/formats/xslha/README.md)
+- [SLHA](../../examples/formats/slha/README.md) — input and output (`pyslha`, core dependency)
+- [xSLHA](../../examples/formats/xslha/README.md) — output only (`xslha`, core dependency)
+
+### Planned (no adapter exposure yet)
+
+- ROOT, HepMC, LHE, YODA, and related calculator card formats (directories may be added when work starts)
