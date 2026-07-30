@@ -183,6 +183,9 @@ def test_cli_man_lists_formats(capsys):
     assert "csv" in captured.out
     assert "tsv" in captured.out
     assert "dat" in captured.out
+    assert "╭─ Input formats" in captured.out
+    assert "╭─ Output formats" in captured.out
+    assert "╭─ Format manuals" in captured.out
 
 
 def test_cli_man_json_prints_manual(capsys):
@@ -195,13 +198,28 @@ def test_cli_man_json_prints_manual(capsys):
     assert "┌─ YAML" in captured.out
     assert "│ input:" in captured.out
     assert "└" in captured.out
-    assert "Note:\n  · means one indentation space" in captured.out
+    assert "Note:" in captured.out
+    assert "· means one indentation space" in captured.out
     assert "· means one indentation space" in captured.out
     assert '│ ··········- { name: "xx", expression: "x * Pi" }' in captured.out
     assert "cdot" not in captured.out
     assert "write_input" not in captured.out
     assert "read_output" not in captured.out
     assert "SAMPLE save policy is owned by Jarvis-HEP" in captured.out
+
+
+@pytest.mark.parametrize("topic", ["json", "csv", "tsv", "dat", "wolfram", "slha", "xslha"])
+def test_cli_man_topics_use_the_rich_manual_panel(topic, capsys):
+    assert main(["man", topic]) == 0
+
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert "╭─" in captured.out
+    assert "format manual" in captured.out
+    panel_lines = [
+        line for line in captured.out.splitlines() if line.startswith(("╭", "╰", "│"))
+    ]
+    assert {len(line) for line in panel_lines} == {80}
 
 
 def test_cli_man_json_can_dim_cdot_markers():

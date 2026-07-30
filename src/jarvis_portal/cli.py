@@ -232,7 +232,7 @@ def _cdots(count: int, *, dim: bool) -> str:
     return marker
 
 
-def render_manual(
+def _render_manual_text(
     topic: str | None = None,
     *,
     dim_markers: bool = False,
@@ -403,6 +403,119 @@ def render_manual(
         )
 
     raise ValueError(f"Unknown manual topic: {topic}")
+
+
+def _manual_console(*, dim_markers: bool = False) -> Console:
+    force_terminal = sys.stdout.isatty() or dim_markers
+    return Console(
+        file=StringIO(),
+        width=max(80, shutil.get_terminal_size().columns),
+        force_terminal=force_terminal,
+        color_system="standard" if force_terminal else None,
+        highlight=False,
+    )
+
+
+def _manual_panel(console: Console, *, title: str, body: str) -> None:
+    body_text = Text.from_ansi(body) if "\\033[" in body else Text(body)
+    console.print(
+        Panel(
+            body_text,
+            title=Text(title, style="bold magenta"),
+            title_align="left",
+            border_style="dim",
+            width=console.width,
+        )
+    )
+
+
+def _manual_topics(registry: Any) -> list[str]:
+    known_topics = ["csv", "dat", "json", "tsv", "wolfram", "slha", "xslha"]
+    topics = [
+        name.casefold()
+        for name in sorted(
+            set(registry.available_formats("input"))
+            | set(registry.available_formats("output")),
+            key=str.lower,
+        )
+        if name.casefold() in known_topics
+    ]
+    for name in known_topics:
+        if name not in topics and name in {"csv", "dat", "json", "tsv", "wolfram"}:
+            topics.append(name)
+    return sorted(set(topics))
+
+
+def _render_manual_index(
+    *,
+    registry_factory: RegistryFactory,
+    prog: str,
+) -> str:
+    registry = registry_factory()
+    inputs = registry.available_formats("input")
+    outputs = registry.available_formats("output")
+    topics = _manual_topics(registry)
+    console = _manual_console()
+    overview = "\\n".join(
+        [
+            "Supported formats:",
+            f"  input: {', '.join(inputs)}",
+            f"  output: {', '.join(outputs)}",
+        ]
+    )
+    _manual_panel(console, title="Jarvis-Portal manual", body=overview)
+    console.print(
+        _help_panel("Input formats", _format_help_rows(registry, "input"), width=console.width)
+    )
+    console.print(
+        _help_panel("Output formats", _format_help_rows(registry, "output"), width=console.width)
+    )
+    console.print(
+        _help_panel(
+            "Format manuals",
+            [(name, "", "format-specific input/output guidance") for name in topics],
+            width=console.width,
+        )
+    )
+    usage_rows = [
+        ("file", "", "run a YAML file and print observables"),
+        ("man", "", "show this manual or a format manual"),
+        ("-h", "", "show help and exit"),
+        ("-v", "", "print the version and exit"),
+    ]
+    usage_help_rows = [
+        (f"{prog} {name}", "", description) for name, _, description in usage_rows
+    ]
+    console.print(_help_panel("Usage", usage_help_rows, width=console.width))
+    return console.file.getvalue()
+
+
+def _render_manual_topic(*, raw: str, dim_markers: bool) -> str:
+    lines = raw.splitlines()
+    title = lines[0] if lines else "Jarvis-Portal manual"
+    body = "\\n".join(lines[1:]).lstrip("\\n")
+    console = _manual_console(dim_markers=dim_markers)
+    _manual_panel(console, title=title, body=body)
+    return console.file.getvalue()
+
+
+def render_manual(
+    topic: str | None = None,
+    *,
+    dim_markers: bool = False,
+    registry_factory: RegistryFactory | None = None,
+    prog: str = "jportal",
+) -> str:
+    factory = registry_factory or _default_registry_factory
+    if topic is None:
+        return _render_manual_index(registry_factory=factory, prog=prog)
+    raw = _render_manual_text(
+        topic,
+        dim_markers=dim_markers,
+        registry_factory=factory,
+        prog=prog,
+    )
+    return _render_manual_topic(raw=raw, dim_markers=dim_markers)
 
 
 def _render_slha_manual(topic: str, *, dim_markers: bool = False) -> str:

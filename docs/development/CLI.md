@@ -66,7 +66,10 @@ output:
 
 ## Manual
 
-`jportal man` prints a quick manual with supported input/output format lists and available format manual topics.
+`jportal man` prints a Rich-panel quick manual with separate supported input
+and output format tables, available format manual topics, and the existing
+usage forms. Every format topic is also rendered inside the same fixed-width
+Rich panel style.
 
 ```bash
 jportal man
