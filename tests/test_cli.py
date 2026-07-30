@@ -4,7 +4,14 @@ import math
 import pytest
 
 from jarvis_portal import __version__
-from jarvis_portal.cli import DIM, RESET, evaluate_runtime_expression, main, render_manual
+from jarvis_portal.cli import (
+    DIM,
+    RESET,
+    evaluate_runtime_expression,
+    main,
+    render_help,
+    render_manual,
+)
 
 
 def test_cli_prints_observables(tmp_path, capsys):
@@ -103,10 +110,38 @@ def test_cli_help(capsys):
     captured = capsys.readouterr()
     assert "jportal file" in captured.out
     assert "jportal man" in captured.out
-    assert "positional arguments:" in captured.out
-    assert "  file  run a YAML file and print observables" in captured.out
-    assert "  man   show the manual" in captured.out
+    assert "╭─ Commands" in captured.out
+    assert "╭─ Options" in captured.out
+    assert "run a YAML file and print observables" in captured.out
+    assert "--help" in captured.out
     assert "json" not in captured.out
+
+
+def test_cli_help_panels_have_one_fixed_width_and_aligned_columns():
+    rendered = render_help()
+    panel_lines = [line for line in rendered.splitlines() if line.startswith(("╭", "╰", "│"))]
+    widths = {len(line) for line in panel_lines}
+    assert len(widths) == 1
+    assert "file" in rendered and "man" in rendered
+    assert "  -h" in rendered and "  -v" in rendered
+
+
+def test_cli_man_help(capsys):
+    assert main(["man", "-h"]) == 0
+
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert "Usage:" in captured.out
+    assert "jportal man [FORMAT]" in captured.out
+    assert "╭─ Arguments" in captured.out
+    assert "show the manual for a format" in captured.out
+
+
+def test_cli_version_short_option(capsys):
+    assert main(["-v"]) == 0
+
+    captured = capsys.readouterr()
+    assert captured.out.strip() == f"Jarvis-Portal {__version__}"
 
 
 def test_cli_version(capsys):
@@ -169,6 +204,15 @@ def test_cli_man_table_formats_print_manual(topic, capsys):
 
 def test_runtime_expression_evaluator_supports_pi():
     assert evaluate_runtime_expression("(x + y) * Pi", {"x": 1.0, "y": 2.0}) == 3.0 * math.pi
+
+
+def test_text_manual_describes_replace_and_file_actions():
+    rendered = render_manual("text")
+
+    assert "Text format manual" in rendered
+    assert "type: Replace" in rendered
+    assert "type: File" in rendered
+    assert "source: upstream_output" in rendered
 
 
 def test_cli_rejects_non_mapping_yaml(tmp_path, capsys):

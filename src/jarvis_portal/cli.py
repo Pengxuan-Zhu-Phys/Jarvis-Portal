@@ -4,12 +4,18 @@ import ast
 import json
 import math
 import operator
+import shutil
 import sys
 from collections.abc import Mapping, Sequence
+from io import StringIO
 from pathlib import Path
 from typing import Any
 
 import yaml
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
 
 from jarvis_portal import IOContext, __version__
 from jarvis_portal.v1 import create_default_registry as _v1_create_default_registry
@@ -27,24 +33,89 @@ def _default_registry_factory():
     return _v1_create_default_registry()
 
 
-def render_help(*, prog: str = "jportal") -> str:
-    return "\n".join(
-        [
-            "usage:",
-            f"  {prog} file",
-            f"  {prog} man",
-            f"  {prog} -h",
-            f"  {prog} -v",
-            "",
-            "positional arguments:",
-            "  file  run a YAML file and print observables",
-            "  man   show the manual; use 'man' for format topics",
-            "",
-            "options:",
-            "  -h, --help     show this help message and exit",
-            "  -v, --version  print Jarvis-Portal version and exit",
-        ]
+_HELP_PRIMARY_COLUMN_WIDTH = 24
+_HELP_ALIAS_COLUMN_WIDTH = 8
+
+
+def _help_panel(
+    title: str,
+    rows: Sequence[tuple[str, str, str]],
+    *,
+    width: int,
+    primary_style: str = "bold cyan",
+) -> Panel:
+    table = Table(show_header=False, expand=True, box=None, padding=(0, 1))
+    table.add_column(width=_HELP_PRIMARY_COLUMN_WIDTH, no_wrap=True, style=primary_style)
+    table.add_column(width=_HELP_ALIAS_COLUMN_WIDTH, no_wrap=True, style="bold cyan")
+    table.add_column(ratio=1, overflow="fold")
+    for primary, alias, description in rows:
+        table.add_row(Text(primary), Text(alias), Text(description))
+    return Panel(
+        table,
+        title=Text(title, style="bold magenta"),
+        title_align="left",
+        border_style="dim",
+        width=width,
     )
+
+
+def _render_help_page(*, prog: str, command: str | None = None) -> str:
+    """Render the CLI help using the fixed-column Rich layout shared by Jarvis CLIs."""
+    buffer = StringIO()
+    terminal_width = max(80, shutil.get_terminal_size().columns)
+    console = Console(
+        file=buffer,
+        width=terminal_width,
+        force_terminal=sys.stdout.isatty(),
+        color_system="standard" if sys.stdout.isatty() else None,
+        highlight=False,
+    )
+    if command == "man":
+        usage = f"{prog} man [FORMAT]"
+        command_rows = [("FORMAT", "", "show the manual for a format")]
+        option_rows = [("--help", "-h", "show this help message and exit")]
+        heading = "Manual command"
+    else:
+        usage = f"{prog} file\n{prog} man\n{prog} -h\n{prog} -v"
+        command_rows = [
+            ("file", "", "run a YAML file and print observables"),
+            ("man", "", "show the manual; use man for format topics"),
+        ]
+        option_rows = [
+            ("--help", "-h", "show this help message and exit"),
+            ("--version", "-v", "print Jarvis-Portal version and exit"),
+        ]
+        heading = "Jarvis-Portal"
+
+    usage_text = Text("Usage:\n", style="yellow")
+    usage_text.append(usage, style="bold yellow")
+    console.print(
+        Panel(
+            usage_text,
+            title=Text(heading, style="bold magenta"),
+            title_align="left",
+            border_style="dim",
+            width=terminal_width,
+        )
+    )
+    console.print(
+        _help_panel(
+            "Commands" if command is None else "Arguments",
+            command_rows,
+            width=terminal_width,
+            primary_style="bold yellow" if command else "bold cyan",
+        )
+    )
+    console.print(_help_panel("Options", option_rows, width=terminal_width))
+    return buffer.getvalue()
+
+
+def render_help(*, prog: str = "jportal") -> str:
+    return _render_help_page(prog=prog)
+
+
+def render_man_help(*, prog: str = "jportal") -> str:
+    return _render_help_page(prog=prog, command="man")
 
 
 def _print_usage_error(message: str, *, prog: str = "jportal") -> int:
@@ -589,6 +660,9 @@ def main(
 
     try:
         if args[0] == "man":
+            if len(args) == 2 and args[1] in {"-h", "--help"}:
+                print(render_man_help(prog=label), end="")
+                return 0
             if len(args) > 2:
                 return _print_usage_error(
                     f"unexpected argument: {' '.join(args[2:])}", prog=label
