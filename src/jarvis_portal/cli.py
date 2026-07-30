@@ -44,7 +44,13 @@ def _help_panel(
     width: int,
     primary_style: str = "bold cyan",
 ) -> Panel:
-    table = Table(show_header=False, expand=True, box=None, padding=(0, 1))
+    table = Table(
+        show_header=False,
+        expand=True,
+        box=None,
+        pad_edge=False,
+        padding=(0, 1),
+    )
     table.add_column(width=_HELP_PRIMARY_COLUMN_WIDTH, no_wrap=True, style=primary_style)
     table.add_column(width=_HELP_ALIAS_COLUMN_WIDTH, no_wrap=True, style="bold cyan")
     table.add_column(ratio=1, overflow="fold")
