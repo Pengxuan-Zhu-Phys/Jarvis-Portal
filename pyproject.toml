@@ -64,6 +64,9 @@ Issues = "https://github.com/Pengxuan-Zhu-Phys/Jarvis-Portal/issues"
 where = ["src"]
 include = ["jarvis_portal*"]
 
+[tool.setuptools.package-data]
+jarvis_portal = ["manual_cards/*.yaml"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

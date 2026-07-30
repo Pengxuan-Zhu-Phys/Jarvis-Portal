@@ -7,6 +7,8 @@ import operator
 import shutil
 import sys
 from collections.abc import Mapping, Sequence
+from functools import cache
+from importlib.resources import files
 from io import StringIO
 from pathlib import Path
 from typing import Any
@@ -648,7 +650,7 @@ output:
     }
 
 
-def _manual_cards(topic: str) -> dict[str, Any] | None:
+def _legacy_manual_cards(topic: str) -> dict[str, Any] | None:
     if topic in {"csv", "tsv", "dat"}:
         return _table_manual_cards(topic)
     cards = {
@@ -901,6 +903,19 @@ output:
         },
     }
     return cards.get(topic)
+
+
+@cache
+def _manual_cards(topic: str) -> dict[str, Any] | None:
+    """Load a declarative format-manual card from package resources."""
+    try:
+        resource = files("jarvis_portal.manual_cards").joinpath(f"{topic}.yaml")
+        card = yaml.safe_load(resource.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    if not isinstance(card, dict):
+        raise TypeError(f"Manual card '{topic}' must contain a mapping.")
+    return card
 
 
 def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:

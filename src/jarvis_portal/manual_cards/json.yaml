@@ -1,0 +1,48 @@
+title: JSON format manual
+summary: EggBox runtime JSON input with expression writes and a z observable output.
+lexer: json
+input_observables: |
+  {'x': 4.996712554230134, 'y': 4.27025708285245}
+yaml: |
+  input:
+    - name: inpjson
+      path: "&J/calculators/runtime/program/EggBox/@PackID/input.json"
+      type: JSON
+      actions:
+        - type: Dump
+          variables:
+            - { name: xx, expression: "x * Pi" }
+            - { name: yy, expression: "y * Pi" }
+            - { name: cx, expression: "(x + y) * Pi", entry: "test.config.x" }
+      save: true
+  output:
+    - name: oupjson
+      path: "&J/calculators/runtime/program/EggBox/@PackID/output.json"
+      type: JSON
+      save: true
+      variables:
+        - { name: z }
+input_title: Input file slice · input.json
+input_before: |
+  {
+      "xx":   10,
+      "yy":   10
+  }
+input_after: |
+  {
+      "xx": 15.69763545246928,
+      "yy": 13.415408280429038,
+      "test": {
+          "config": {
+              "x": 29.113043732898323
+          }
+      }
+  }
+output_title: Output file slice · output.json
+output_slice: '{"z": 32.54961969261009, "Time": 0.9536228317331004}'
+observables: "{'z': 32.54961969261009}"
+input_notes:
+  - Example uses the EggBox JSON IO paired with the Bridson Operas workflow.
+  - Dump evaluates x/y expressions and creates the nested test.config.x entry.
+output_notes:
+  - Only z is read; Time remains an unconfigured JSON field.

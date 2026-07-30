@@ -1,0 +1,94 @@
+title: SLHA format manual
+summary: Common exchange format for SUSY model inputs, spectra/couplings, and decay tables.
+lexer: text
+input_observables: "{'M1': -649.810526}"
+yaml: |
+  input:
+    - name: flexip
+      path: "&J/calculators/flexiblesusy/@PackID/model_files/lowMSSM/LesHouches.in.lowMSSM_HinoLLP"
+      type: SLHA
+      actions:
+        - type: Replace
+          variables:
+            - { name: M1, placeholder: ">>>>>M1<<<<<" }
+            - { name: M2, placeholder: ">>>>>M2<<<<<", expression: "2000" }
+            - { name: Mu, placeholder: ">>>>>Mu<<<<<", expression: "100" }
+            - { name: Tb, placeholder: ">>>>>Tb<<<<<", expression: "7" }
+            - { name: BMu, placeholder: ">>>>>BMu<<<<<", expression: "5.0E+05 * 14/(1 + 49)" }
+      save: true
+    - name: sdecayip
+      path: "&J/calculators/sdecay/@PackID/flexiblesusy_spectrum.in"
+      type: SLHA
+      actions:
+        - type: File
+          source: flexop
+      save: false
+  output:
+    - name: flexop
+      path: "&J/calculators/flexiblesusy/@PackID/model_files/lowMSSM/LesHouches.out.lowMSSM"
+      type: SLHA
+      save: true
+      variables:
+        - { name: mN1, block: MASS, entry: 1000022 }
+        - { name: mN2, block: MASS, entry: 1000023 }
+        - { name: mN3, block: MASS, entry: 1000025 }
+        - { name: mN4, block: MASS, entry: 1000035 }
+        - { name: mC1, block: MASS, entry: 1000024 }
+        - { name: mC2, block: MASS, entry: 1000037 }
+        - { name: mh1, block: MASS, entry: 25 }
+    - name: sdecay_output
+      path: "&J/calculators/sdecay/@PackID/susyhit_slha.out"
+      type: SLHA
+      save: true
+      variables:
+        - { name: WC1, block: DECAY, entry: 1000024 }
+        - { name: WN2, block: DECAY, entry: 1000023 }
+        - { name: BRN22N1a, block: DECAY, entry: [1000023, 1000022, 22] }
+input_title: Input file slice · LesHouches.in.lowMSSM_HinoLLP
+input_before: |
+  Block MINPAR                 # Input parameters
+      3   >>>>>Tb<<<<<         # TanBeta
+  Block HMIXIN
+       1     >>>>>Mu<<<<<      # Mu
+     101     >>>>>BMu<<<<<     # BMu, tree-level MA ~= 1 TeV
+  Block MSOFTIN
+       1     >>>>>M1<<<<<      # MassB
+       2     >>>>>M2<<<<<      # MassWB
+input_after: |
+  Block MINPAR                 # Input parameters
+      3   7.00000000E+00         # TanBeta
+  Block HMIXIN
+       1     1.00000000E+02      # Mu
+     101     1.40000000E+05     # BMu, tree-level MA ~= 1 TeV
+  Block MSOFTIN
+       1     -6.49810526E+02      # MassB
+       2     2.00000000E+03      # MassWB
+output_cards:
+  - title: File slice · LesHouches.out.lowMSSM
+    file_slice: |
+      Block MASS
+         1000024     1.03082310E+02   # Cha(1)
+         1000037     2.07060693E+03   # Cha(2)
+              25     1.11766676E+02   # hh(1)
+         1000022     1.03502650E+02   # Chi(1)
+         1000023    -1.03549311E+02   # Chi(2)
+         1000025    -6.47181797E+02   # Chi(3)
+         1000035     2.07043974E+03   # Chi(4)
+  - title: File slice · susyhit_slha.out
+    file_slice: |
+      DECAY   1000024     0.00000000E+00   # chargino1+ decays
+      DECAY   1000023     2.78107992E-14   # neutralino2 decays
+           5.39016778E-03    2     1000022        22   # BR(~chi_20 -> ~chi_10 gam)
+output_observables: |
+  {'mN1': 103.50265, 'mN2': -103.549311, 'mN3': -647.181797,
+   'mN4': 2070.43974, 'mC1': 103.08231, 'mC2': 2070.60693,
+   'mh1': 111.766676, 'WC1': 0.0, 'WN2': 2.78107992e-14,
+   'BRN22N1a': 0.00539016778}
+input_notes:
+  - Example migrated from HinoLLP Grid_MSSM1D_FlexibleSUSY.yaml.
+  - Input parameters are organized in named blocks such as MINPAR, HMIXIN, and MSOFTIN.
+  - FlexibleSUSY replaces lowMSSM card placeholders; SDECAY copies flexop.
+output_notes:
+  - MASS blocks provide spectrum entries; DECAY tables provide widths and branching ratios.
+  - MASS observables come from FlexibleSUSY; DECAY observables come from SDECAY.
+  - SLHA support is provided by the core pyslha dependency.

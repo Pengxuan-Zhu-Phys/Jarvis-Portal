@@ -1,5 +1,6 @@
 import json
 import math
+from importlib.resources import files
 
 import pytest
 import yaml
@@ -325,6 +326,13 @@ def test_manual_yaml_cards_use_only_live_io_sections(topic):
     for direction in ("input", "output"):
         for file_spec in spec.get(direction, []):
             assert {"path", "type"}.issubset(file_spec)
+
+
+def test_manual_cards_are_packaged_source_resources():
+    resources = files("jarvis_portal.manual_cards")
+
+    for topic in ("csv", "dat", "json", "slha", "text", "tsv", "wolfram", "xslha"):
+        assert resources.joinpath(f"{topic}.yaml").is_file()
 
 
 @pytest.mark.parametrize("topic", ["json", "wolfram", "csv", "tsv", "dat"])

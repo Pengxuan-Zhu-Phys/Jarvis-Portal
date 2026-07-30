@@ -1,0 +1,18 @@
+title: xSLHA format manual
+summary: Output-only extended SLHA spectrum and decay read-back through xslha.
+lexer: text
+yaml: |
+  output:
+    - name: spectrum
+      path: spectrum.xslha
+      type: xSLHA
+      variables:
+        - { name: mH, block: MASS, entry: 25 }
+output_title: Output file slice · spectrum.xslha
+output_slice: |
+  BLOCK MASS
+    25   1.250000E+02   # h0
+observables: "{'mH': 125.0}"
+output_notes:
+  - xSLHA is output-only on the Portal surface.
+  - xSLHA support is provided by the core xslha dependency.

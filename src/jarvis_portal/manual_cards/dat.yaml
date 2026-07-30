@@ -1,0 +1,39 @@
+title: DAT format manual
+summary: whitespace-separated tabular data; supports input and output.
+lexer: text
+input_observables: "{'x': 1.0}"
+yaml: |
+  input:
+    - name: params
+      path: input.dat
+      type: DAT
+      header: true
+      actions:
+        - type: Dump
+          variables:
+            - { name: mass, expression: "x * 125", column: mass }
+  output:
+    - name: fit
+      path: output.dat
+      type: DAT
+      header: true
+      variables:
+        - { name: chi2, row: 0 }
+        - { name: best_mass, column: mass, row: 0 }
+input_title: Input file slice · input.dat
+input_before: |
+  mass coupling
+  0.0 0.0
+input_after: |
+  mass coupling
+  125.0 0.314159
+output_title: Output file slice · output.dat
+output_slice: |
+  chi2 mass fit_loglike
+  1.50 125.0 -0.75
+observables: "{'chi2': 1.5, 'best_mass': 125.0}"
+input_notes:
+  - Input variables name their destination column explicitly.
+output_notes:
+  - Output column defaults to the variable name when omitted.
+  - Omitting row reads the whole column; missing rows are omitted.

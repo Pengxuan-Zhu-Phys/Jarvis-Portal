@@ -1,0 +1,21 @@
+title: Text format manual
+summary: Input-only placeholder replacement and whole-file copy actions.
+lexer: text
+input_observables: "{'HiggsMass': 125.0}"
+yaml: |
+  input:
+    - name: hdecay_input
+      path: hdecay.in
+      type: Text
+      actions:
+        - type: Replace
+          variables:
+            - { name: HiggsMass, placeholder: ">>>HIGGS_MASS<<<" }
+        - type: File
+          source: upstream_output
+input_title: Input file slice · hdecay.in
+input_before: 'MASS = >>>HIGGS_MASS<<<'
+input_after: MASS = 1.250000E+02
+input_notes:
+  - Replace formats numeric values using scientific notation.
+  - Actions run in order; File is terminal and copies source byte-for-byte.

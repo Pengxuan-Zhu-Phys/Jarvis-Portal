@@ -184,6 +184,12 @@ card sequence is:
 
 Each Input / Output section heading is preceded by one blank line.
 
+The card content is declarative package data under
+`src/jarvis_portal/manual_cards/`; there is one YAML resource per format.
+`cli.py` loads these resources through `importlib.resources` and owns only the
+shared Rich rendering, so example content can be updated without changing CLI
+control flow.
+
 The Text adapter is input-only, so it intentionally has no output card.
 xSLHA is output-only, so it intentionally has no input transition card. Each
 card uses the same `terminal_width`, `dim` rounded border, left-aligned

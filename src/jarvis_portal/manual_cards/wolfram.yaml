@@ -1,0 +1,30 @@
+title: Wolfram format manual
+summary: Wolfram Language Associations with dotted paths and list indexes.
+lexer: mathematica
+input_observables: "{'x': 1.0}"
+yaml: |
+  input:
+    - name: params
+      path: input.wl
+      type: Wolfram
+      actions:
+        - type: Dump
+          variables:
+            - { name: mass, expression: "x * 125", entry: "SMParameters.HiggsMass" }
+  output:
+    - name: result
+      path: output.wl
+      type: Wolfram
+      variables:
+        - { name: BR_bb, entry: "Channels.0.BR" }
+input_title: Input file slice · input.wl
+input_before: '<|"SMParameters" -> <||>|>'
+input_after: '<|"SMParameters" -> <|"HiggsMass" -> 125.0|>|>'
+output_title: Output file slice · output.wl
+output_slice: '<|"Channels" -> {<|"BR" -> 0.58|>}|>'
+observables: "{'BR_bb': 0.58}"
+input_notes:
+  - Dotted paths traverse Associations; numeric parts index lists.
+output_notes:
+  - Dotted paths traverse Associations; numeric parts index lists.
+  - Missing output entries are emitted as null.

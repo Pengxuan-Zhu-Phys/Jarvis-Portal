@@ -1,0 +1,33 @@
+title: TSV format manual
+summary: tab-separated tabular data; supports input and output.
+lexer: csv
+input_observables: "{'x': 1.0}"
+yaml: |
+  input:
+    - name: params
+      path: input.tsv
+      type: TSV
+      header: true
+      actions:
+        - type: Dump
+          variables:
+            - { name: mass, expression: "x * 125", column: mass }
+  output:
+    - name: fit
+      path: output.tsv
+      type: TSV
+      header: true
+      variables:
+        - { name: chi2, row: 0 }
+        - { name: best_mass, column: mass, row: 0 }
+input_title: Input file slice · input.tsv
+input_before: "mass\tcoupling\n0.0\t0.0"
+input_after: "mass\tcoupling\n125.0\t0.314159"
+output_title: Output file slice · output.tsv
+output_slice: "chi2\tmass\tfit_loglike\n1.50\t125.0\t-0.75"
+observables: "{'chi2': 1.5, 'best_mass': 125.0}"
+input_notes:
+  - Input variables name their destination column explicitly.
+output_notes:
+  - Output column defaults to the variable name when omitted.
+  - Omitting row reads the whole column; missing rows are omitted.
