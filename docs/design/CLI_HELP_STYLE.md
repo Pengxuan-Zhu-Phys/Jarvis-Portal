@@ -169,8 +169,8 @@ card sequence is:
    - `Observables`: the Python dictionary of values used by input
    expressions and operations (input-capable formats that declare values only)
    - `YAML card`: a directly usable input format-spec example
-   - optional action cards: self-contained YAML examples for alternative input
-     actions that cannot be combined with the primary before/after transition
+     that lists alternative actions in YAML comments when they cannot be run
+     in the same action sequence
    - `File slice · <path>`: the file state **Before execution** and
      **After execution**
 3. `Output` section (output-capable formats only):

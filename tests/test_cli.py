@@ -216,6 +216,8 @@ def test_cli_man_slha_uses_the_standard_action_schema(capsys):
     captured = capsys.readouterr()
     assert "actions:" in captured.out
     assert "type: SLHA" in captured.out
+    assert "type: Replace" in captured.out
+    assert "Optional: replace card placeholders" in captured.out
     assert "operations:" not in captured.out
 
 
@@ -268,7 +270,7 @@ def test_cli_man_single_direction_formats_render_only_the_available_file_card():
     assert " Output " not in text_manual
     assert "File slice · hdecay.in" in text_manual
     assert "Observables" in text_manual
-    assert text_manual.count("YAML card") == 2
+    assert text_manual.count("YAML card") == 1
     assert " Input " not in xslha_manual
     assert " Output " in xslha_manual
     assert "Observables" not in xslha_manual
@@ -280,13 +282,13 @@ def test_runtime_expression_evaluator_supports_pi():
     assert evaluate_runtime_expression("(x + y) * Pi", {"x": 1.0, "y": 2.0}) == 3.0 * math.pi
 
 
-def test_text_manual_separates_replace_and_file_copy_actions():
+def test_text_manual_lists_replace_and_file_copy_actions_in_one_yaml_card():
     rendered = render_manual("text")
 
     assert "Text format manual" in rendered
     assert "type: Replace" in rendered
-    assert "File copy YAML card" in rendered
     assert "type: File" in rendered
+    assert "Alternative: use File instead of Replace" in rendered
     assert "source: upstream_output" in rendered
 
 

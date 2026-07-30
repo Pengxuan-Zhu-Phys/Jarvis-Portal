@@ -698,17 +698,10 @@ input:
       - type: Replace
         variables:
           - { name: HiggsMass, placeholder: ">>>HIGGS_MASS<<<" }
+      # Alternative: use File instead of Replace to copy a runtime file.
+      # - type: File
+      #   source: upstream_output
 """,
-            "input_action_cards": [
-                (
-                    "File copy YAML card",
-                    """
-actions:
-  - type: File
-    source: upstream_output
-""",
-                )
-            ],
             "input_title": "Input file slice · hdecay.in",
             "input_before": "MASS = >>>HIGGS_MASS<<<",
             "input_after": "MASS = 1.250000E+02",
@@ -728,6 +721,10 @@ input:
     path: input.slha
     type: SLHA
     actions:
+      # Optional: replace card placeholders before writing SLHA block entries.
+      # - type: Replace
+      #   variables:
+      #     - { name: tanbeta, placeholder: "@TB@" }
       - type: SLHA
         variables:
           - { name: mH, block: MASS, entry: 25 }
@@ -747,6 +744,7 @@ output:
             "lexer": "text",
             "notes": [
                 "The SLHA action writes block entries from observables or an explicit value.",
+                "Replace may be enabled before SLHA when the card has text placeholders.",
                 "SLHA support is provided by the core pyslha dependency.",
             ],
         },
@@ -796,8 +794,6 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
         )
     if "input" in yaml_cards:
         _manual_card(console, title="YAML card", body=_manual_code(yaml_cards["input"], "yaml"))
-    for title, yaml_card in cards.get("input_action_cards", []):
-        _manual_card(console, title=title, body=_manual_code(yaml_card, "yaml"))
     if "input_before" in cards:
         _manual_transition_card(
             console,
