@@ -28,11 +28,14 @@ class SLHAAdapter:
     ) -> dict[str, Any]:
         pyslha = _import_pyslha()
         path = context.path(spec["path"])
-        content = path.read_text(encoding=spec.get("encoding", "utf-8"))
-        document = pyslha.readSLHA(content)
+        encoding = spec.get("encoding", "utf-8")
+        content = path.read_text(encoding=encoding)
         observables: dict[str, Any] = {}
 
-        # V1-style actions (Replace / SLHA) and Portal operations.
+        # V1-style actions (Replace / SLHA / File) and Portal operations.
+        # The card is parsed only for structured edits, so a text-only write keeps
+        # the original layout and comments and works on input cards that pyslha
+        # cannot parse yet (for example a template that still holds placeholders).
         for action in spec.get("actions") or []:
             if not isinstance(action, dict):
                 continue
@@ -49,7 +52,6 @@ class SLHAAdapter:
                     placeholder = var.get("placeholder")
                     if placeholder is not None and value is not None:
                         content = content.replace(str(placeholder), f"{float(value):.8E}")
-                document = pyslha.readSLHA(content)
             elif action_type == "SLHA":
                 document = pyslha.readSLHA(content)
                 for var in action.get("variables") or []:
@@ -66,23 +68,41 @@ class SLHAAdapter:
                         f"{float(value):.8E}" if value is not None else value
                     )
                 content = pyslha.writeSLHA(document, ignorenobr=True)
+            elif action_type == "File":
+                source_name = action.get("source")
+                source_value = data.get(source_name)
+                source = context.path(source_value) if source_value else None
+                if source is None or not source.is_file():
+                    context.log_warning(
+                        f"SLHA input source file is not found: '{source_name}' -> {source_value}"
+                    )
+                    continue
+                content = source.read_text(encoding=encoding)
+                # File replacement is terminal, matching Jarvis-HEP's SLHA File action.
+                break
 
+        document = None
         for operation in spec.get("operations", []):
             value = operation.get("value", data.get(operation.get("name")))
             if operation.get("op") == "replace_text":
+                if document is not None:
+                    content = pyslha.writeSLHA(document, ignorenobr=True)
+                    document = None
                 content = content.replace(str(operation["placeholder"]), str(value))
-                document = pyslha.readSLHA(content)
                 continue
             block = operation.get("block")
             entry = operation.get("entry")
             if block is None or entry is None:
                 continue
+            if document is None:
+                document = pyslha.readSLHA(content)
             key = tuple(entry) if isinstance(entry, list) else entry
             document.blocks[block][key] = value
+        if document is not None:
+            content = pyslha.writeSLHA(document, ignorenobr=True)
 
         path.parent.mkdir(parents=True, exist_ok=True)
-        text = pyslha.writeSLHA(document, ignorenobr=True)
-        path.write_text(text, encoding=spec.get("encoding", "utf-8"))
+        path.write_text(content, encoding=encoding)
         # SAMPLE save/copy is HEP FileOperation-owned (not Portal).
         return observables
 

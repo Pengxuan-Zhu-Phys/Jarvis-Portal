@@ -54,6 +54,7 @@ Layout:
 - `jarvis_portal.v1`: V1 builtins and factories (`EXPOSED_FORMATS` without SLHA/xSLHA)
 - `jarvis_portal.v2`: V2 builtins and factories (`EXPOSED_FORMATS` includes SLHA/xSLHA)
 - `jarvis_portal` top-level: re-exports the **V1** factories for backward compatibility
+- `jarvis_portal.manual_cards`: declarative per-format manual content (one YAML resource per format) loaded by the CLI through `importlib.resources`
 
 Do not call V1 factory functions from V2 code (or vice versa).
 
@@ -127,11 +128,11 @@ Base formats (V1 and V2), registered via `jarvis_portal.v1.builtins` / `jarvis_p
 - `TSV`: reads and writes tab-separated tables with the same table contract as CSV.
 - `DAT`: reads and writes whitespace-separated tables; supports explicit `columns` and a `comment` character for headerless files.
 - `Wolfram`: reads and writes Wolfram Language Association (`.wl`) documents. Supports the same dotted entry paths as JSON, plus numeric list indexing.
+- `Text`: input only. Does not parse a structured format; supports Jarvis-HEP-style `Replace` placeholders and a terminal `File` action that copies an upstream runtime file byte-for-byte.
 
 HEP formats (V2 only):
 
-- `SLHA`: input and output via `pyslha` (core dependency). Supports Jarvis-HEP-style Replace/SLHA actions and block/entry variables.
-- `Text`: input only. Supports Jarvis-HEP-style `Replace` placeholders and terminal `File` actions that copy an upstream runtime file byte-for-byte.
+- `SLHA`: input and output via `pyslha` (core dependency). Supports Jarvis-HEP-style `Replace`/`SLHA`/`File` actions and block/entry variables. The card is parsed only for structured edits, so text-only writes preserve layout and work on templates `pyslha` cannot parse.
 - `xSLHA`: output-only via `xslha` (core dependency). Reads blocks, decays, and related values; `write_input` is unsupported.
 
 `pyslha` and `xslha` ship as core package dependencies. Legacy install extras `[slha]` / `[xslha]` / `[all]` remain as empty aliases for older install lines.
@@ -148,6 +149,7 @@ Current behavior:
 - `jportal man`, `jportal man <format>`, `jportal -h`, and `jportal -v` are the only utility exceptions.
 - stdout is the observable dictionary itself encoded as JSON.
 - the observable dictionary is flat and contains `name: value` items.
+- help and manual pages render through Rich panels (`rich`, core dependency); the layout contract is [CLI Help Style](CLI_HELP_STYLE.md) and the per-format manual content lives in `jarvis_portal.manual_cards`, not in `cli.py`.
 
 The CLI should stay separate from Jarvis-HEP workflow execution. Do not add options or alternate modes casually; any CLI expansion needs an explicit design decision.
 

@@ -43,8 +43,8 @@ Jarvis-HEP owns:
 pip install Jarvis-HEP-Portal
 ```
 
-Core dependencies include **PyYAML**, **pyslha**, and **xslha** (no optional extras needed
-for SLHA/xSLHA). Legacy install tags `[slha]` / `[xslha]` / `[all]` remain as empty aliases.
+Core dependencies include **PyYAML**, **rich**, **pyslha**, and **xslha** (no optional extras
+needed for SLHA/xSLHA). Legacy install tags `[slha]` / `[xslha]` / `[all]` remain as empty aliases.
 
 ## Development
 

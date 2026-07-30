@@ -33,13 +33,14 @@ python -m pip install -e ".[dev]"
 
 This installs the package plus the current development tools declared in `pyproject.toml`: `pytest`, `ruff`, `build`, and `twine`.
 
-Core runtime dependencies (`PyYAML`, `pyslha`, `xslha`) are installed with the package. No separate HEP extras are required for SLHA/xSLHA.
+Core runtime dependencies (`PyYAML`, `rich`, `pyslha`, `xslha`) are installed with the package. No separate HEP extras are required for SLHA/xSLHA.
 
 ## Dependencies And Extras
 
 Core dependencies (always installed):
 
-- `PyYAML` — YAML used by the CLI and examples
+- `PyYAML` — YAML used by the CLI, examples, and manual card resources
+- `rich` — panel/table rendering for `jportal -h` and `jportal man`
 - `pyslha` — SLHA adapter
 - `xslha` — xSLHA adapter
 

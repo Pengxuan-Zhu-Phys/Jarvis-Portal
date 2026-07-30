@@ -138,7 +138,8 @@ For every new format:
 7. Add `examples/formats/<format>/adapter-spec.yaml`.
 8. Add small input/output sample files.
 9. Add a `jarvishep.io` entry point and the surface's `EXPOSED_FORMATS` entry only after tests pass.
-10. Update docs and README links if the format becomes user-facing.
+10. Add `src/jarvis_portal/manual_cards/<format>.yaml` so `jportal man <format>` has a card page, and add a one-line description to `_FORMAT_DESCRIPTIONS` in `cli.py`. Its YAML card must show only actions and fields the adapter actually implements; see [CLI Help Style](../design/CLI_HELP_STYLE.md).
+11. Update docs and README links if the format becomes user-facing.
 
 ## Current Format Directories
 

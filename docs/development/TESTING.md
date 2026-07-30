@@ -41,6 +41,7 @@ tests/test_json_adapter.py
 tests/test_table_adapters.py
 tests/test_wolfram_adapter.py
 tests/test_wolframdict.py
+tests/test_text_adapter.py
 tests/test_slha_adapter.py
 tests/test_xslha_adapter.py
 tests/test_format_examples.py

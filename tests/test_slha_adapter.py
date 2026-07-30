@@ -39,6 +39,16 @@ Block MINPAR
    3   @TB@
 """
 
+# A FlexibleSUSY-style input card: placeholders only, no MASS block, and comments
+# that a Replace-only write must preserve. Mirrors the `jportal man slha` example.
+TEMPLATE_CARD = """\
+Block MINPAR                 # Input parameters
+    3   >>>>>Tb<<<<<         # TanBeta
+Block MSOFTIN
+     1     >>>>>M1<<<<<      # MassB
+     2     >>>>>M2<<<<<      # MassWB
+"""
+
 
 def _copy_spheno(tmp_path: Path) -> Path:
     assert SPHENO_GM.is_file(), f"missing fixture: {SPHENO_GM}"
@@ -300,6 +310,93 @@ def test_slha_write_operations_value_from_data(tmp_path: Path):
 
     observables = asyncio.run(_run())
     assert float(observables["mH"]) == pytest.approx(126.5)
+
+
+def test_slha_replace_only_write_keeps_unparsable_template_layout(tmp_path: Path):
+    """A Replace-only write must not require (or re-serialize through) pyslha."""
+    path = tmp_path / "LesHouches.in.lowMSSM_HinoLLP"
+    path.write_text(TEMPLATE_CARD, encoding="utf-8")
+    adapter = SLHAAdapter()
+    context = IOContext(evaluate_expression=lambda expression, values: float(expression))
+
+    observables = asyncio.run(
+        adapter.write_input(
+            context,
+            {
+                "path": str(path),
+                "actions": [
+                    {
+                        "type": "Replace",
+                        "variables": [
+                            {"name": "M1", "placeholder": ">>>>>M1<<<<<"},
+                            {"name": "M2", "placeholder": ">>>>>M2<<<<<", "expression": "2000"},
+                            {"name": "Tb", "placeholder": ">>>>>Tb<<<<<", "expression": "7"},
+                        ],
+                    },
+                ],
+            },
+            {"M1": -649.810526},
+        )
+    )
+    written = path.read_text(encoding="utf-8")
+
+    assert observables == {"M2": pytest.approx(2000.0), "Tb": pytest.approx(7.0)}
+    assert written == (
+        "Block MINPAR                 # Input parameters\n"
+        "    3   7.00000000E+00         # TanBeta\n"
+        "Block MSOFTIN\n"
+        "     1     -6.49810526E+02      # MassB\n"
+        "     2     2.00000000E+03      # MassWB\n"
+    )
+
+
+def test_slha_file_action_copies_the_upstream_card(tmp_path: Path):
+    source = _copy_spheno(tmp_path)
+    destination = tmp_path / "sdecay" / "flexiblesusy_spectrum.in"
+    adapter = SLHAAdapter()
+    context = IOContext()
+    destination.parent.mkdir(parents=True)
+    destination.write_text(MINIMAL_SLHA, encoding="utf-8")
+
+    asyncio.run(
+        adapter.write_input(
+            context,
+            {
+                "path": str(destination),
+                "actions": [{"type": "File", "source": "flexop"}],
+            },
+            {"flexop": str(source)},
+        )
+    )
+
+    assert destination.read_text(encoding="utf-8") == SPHENO_GM.read_text(encoding="utf-8")
+
+
+def test_slha_file_action_without_a_source_warns_and_keeps_the_card(tmp_path: Path):
+    path = tmp_path / "card.slha"
+    path.write_text(MINIMAL_SLHA, encoding="utf-8")
+    warnings: list[str] = []
+
+    class _Logger:
+        def warning(self, message: str) -> None:
+            warnings.append(message)
+
+    adapter = SLHAAdapter()
+
+    asyncio.run(
+        adapter.write_input(
+            IOContext(logger=_Logger()),
+            {
+                "path": str(path),
+                "actions": [{"type": "File", "source": "flexop"}],
+            },
+            {},
+        )
+    )
+
+    assert path.read_text(encoding="utf-8") == MINIMAL_SLHA
+    assert len(warnings) == 1
+    assert "flexop" in warnings[0]
 
 
 def test_slha_read_missing_block_raises():

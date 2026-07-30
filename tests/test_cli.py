@@ -247,7 +247,10 @@ def test_cli_man_topics_use_the_rich_manual_panel(topic, capsys):
     panel_lines = [
         line for line in captured.out.splitlines() if line.startswith(("╭", "╰", "│"))
     ]
-    assert {len(line) for line in panel_lines} == {80}
+    # The contract is one shared outer width per page, not a specific terminal width:
+    # ``shutil.get_terminal_size`` honors ``COLUMNS`` when it is set in the environment.
+    assert len({len(line) for line in panel_lines}) == 1
+    assert len(panel_lines[0]) >= 80
 
 
 def test_cli_man_json_can_dim_cdot_markers():

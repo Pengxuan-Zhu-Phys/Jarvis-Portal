@@ -83,6 +83,8 @@ jportal man json
 
 Use `jportal man` for quick format discovery. Do not add `--formats`; manual output is the supported discovery path.
 
+Manual topic names are format names (`csv`, `dat`, `json`, `text`, `tsv`, `wolfram`, `slha`, `xslha`). The content of each topic is declarative package data under `src/jarvis_portal/manual_cards/<format>.yaml`; `cli.py` owns only the shared Rich rendering. See [CLI Help Style](../design/CLI_HELP_STYLE.md) for the card sequence and panel contract.
+
 ## Boundary
 
 The CLI should not grow general workflow features. Do not add options for:
