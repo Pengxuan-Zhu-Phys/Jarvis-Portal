@@ -606,8 +606,10 @@ output:
         "output_slice": output_slice,
         "observables": "{'chi2': 1.5, 'best_mass': 125.0}",
         "lexer": lexer,
-        "notes": [
+        "input_notes": [
             "Input variables name their destination column explicitly.",
+        ],
+        "output_notes": [
             "Output column defaults to the variable name when omitted.",
             "Omitting row reads the whole column; missing rows are omitted.",
         ],
@@ -645,10 +647,11 @@ output:
             "output_slice": '{\n  "fit": {"loglike": -1.25}\n}',
             "observables": "{'likelihood': -1.25}",
             "lexer": "json",
-            "notes": [
-                "Dotted entries create or read nested JSON object paths.",
+            "input_notes": [
+                "Dotted entries create nested JSON object paths.",
                 "Expression inputs return their evaluated name: value item.",
             ],
+            "output_notes": ["Dotted entries read nested JSON object paths."],
         },
         "wolfram": {
             "title": "Wolfram format manual",
@@ -677,7 +680,10 @@ output:
             "output_slice": '<|"Channels" -> {<|"BR" -> 0.58|>}|>',
             "observables": "{'BR_bb': 0.58}",
             "lexer": "mathematica",
-            "notes": [
+            "input_notes": [
+                "Dotted paths traverse Associations; numeric parts index lists.",
+            ],
+            "output_notes": [
                 "Dotted paths traverse Associations; numeric parts index lists.",
                 "Missing output entries are emitted as null.",
             ],
@@ -702,7 +708,7 @@ input:
             "input_before": "MASS = >>>HIGGS_MASS<<<",
             "input_after": "MASS = 1.250000E+02",
             "lexer": "text",
-            "notes": [
+            "input_notes": [
                 "Replace formats numeric values using scientific notation.",
                 "Actions run in order; File is terminal and copies source byte-for-byte.",
             ],
@@ -806,9 +812,12 @@ output:
                 " 'BRN22N1a': 0.00539016778}"
             ),
             "lexer": "text",
-            "notes": [
+            "input_notes": [
                 "Example migrated from HinoLLP Grid_MSSM1D_FlexibleSUSY.yaml.",
                 "FlexibleSUSY replaces lowMSSM card placeholders; SDECAY copies flexop.",
+            ],
+            "output_notes": [
+                "MASS observables come from FlexibleSUSY; DECAY observables come from SDECAY.",
                 "SLHA support is provided by the core pyslha dependency.",
             ],
         },
@@ -827,7 +836,7 @@ output:
             "output_slice": "BLOCK MASS\n  25   1.250000E+02   # h0",
             "observables": "{'mH': 125.0}",
             "lexer": "text",
-            "notes": [
+            "output_notes": [
                 "xSLHA is output-only on the Portal surface.",
                 "xSLHA support is provided by the core xslha dependency.",
             ],
@@ -890,11 +899,23 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
             title="Output observables",
             body=_manual_code(output_observables, "python"),
         )
-    _manual_card(
-        console,
-        title="Notes",
-        body=Text("\n".join(f"• {note}" for note in cards["notes"])),
-    )
+    note_sections = []
+    if cards.get("input_notes"):
+        note_sections.extend(
+            [
+                Text("Input", style="bold yellow"),
+                Text("\n".join(f"• {note}" for note in cards["input_notes"])),
+            ]
+        )
+    if cards.get("output_notes"):
+        if note_sections:
+            note_sections.append(Text("\nOutput", style="bold green"))
+        else:
+            note_sections.append(Text("Output", style="bold green"))
+        note_sections.append(
+            Text("\n".join(f"• {note}" for note in cards["output_notes"]))
+        )
+    _manual_card(console, title="Notes", body=Group(*note_sections))
     return console.file.getvalue()
 
 

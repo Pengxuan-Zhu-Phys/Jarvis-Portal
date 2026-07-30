@@ -179,7 +179,9 @@ card sequence is:
      multiple outputs render one card per file
    - `Output observables`: one Python dictionary that combines every value
      read by the output entries
-4. `Notes`: concise format constraints and dependency guidance
+4. `Notes`: concise format constraints and dependency guidance, split into
+   `Input` and `Output` subsections when both directions are available. The
+   `Output` heading is preceded by one blank line.
 
 The Text adapter is input-only, so it intentionally has no output card.
 xSLHA is output-only, so it intentionally has no input transition card. Each

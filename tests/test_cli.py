@@ -208,6 +208,12 @@ def test_cli_man_json_prints_manual(capsys):
     assert "Output observables" in captured.out
     assert "'likelihood': -1.25" in captured.out
     assert "╭─ Notes" in captured.out
+    assert "│ Input" in captured.out
+    note_lines = captured.out.split("╭─ Notes", 1)[1].splitlines()
+    input_line = next(i for i, line in enumerate(note_lines) if line.startswith("│ Input"))
+    output_line = next(i for i, line in enumerate(note_lines) if line.startswith("│ Output"))
+    between_sections = note_lines[input_line:output_line]
+    assert any(line.startswith("│ ") and line.endswith(" │") for line in between_sections)
 
 
 def test_cli_man_slha_uses_the_standard_action_schema(capsys):
@@ -284,6 +290,8 @@ def test_cli_man_single_direction_formats_render_only_the_available_file_card():
     assert "Observables" not in xslha_manual
     assert xslha_manual.count("YAML card") == 1
     assert "File slice · spectrum.xslha" in xslha_manual
+    assert "│ Input" not in xslha_manual
+    assert "│ Output" in xslha_manual
 
 
 def test_runtime_expression_evaluator_supports_pi():
