@@ -778,22 +778,39 @@ output:
                 "     1     -6.49810526E+02      # MassB\n"
                 "     2     2.00000000E+03      # MassWB"
             ),
-            "output_title": "Output file slice · LesHouches.out.lowMSSM",
-            "output_slice": (
-                "Block MASS\n"
-                "   1000024     1.03082310E+02   # Cha(1)\n"
-                "   1000037     2.07060693E+03   # Cha(2)\n"
-                "        25     1.11766676E+02   # hh(1)\n"
-                "   1000022     1.03502650E+02   # Chi(1)\n"
-                "   1000023    -1.03549311E+02   # Chi(2)\n"
-                "   1000025    -6.47181797E+02   # Chi(3)\n"
-                "   1000035     2.07043974E+03   # Chi(4)"
-            ),
-            "observables": (
-                "{'mN1': 103.50265, 'mN2': -103.549311, 'mN3': -647.181797,\n"
-                " 'mN4': 2070.43974, 'mC1': 103.08231, 'mC2': 2070.60693, "
-                "'mh1': 111.766676}"
-            ),
+            "output_cards": [
+                {
+                    "title": "File slice · LesHouches.out.lowMSSM",
+                    "file_slice": (
+                        "Block MASS\n"
+                        "   1000024     1.03082310E+02   # Cha(1)\n"
+                        "   1000037     2.07060693E+03   # Cha(2)\n"
+                        "        25     1.11766676E+02   # hh(1)\n"
+                        "   1000022     1.03502650E+02   # Chi(1)\n"
+                        "   1000023    -1.03549311E+02   # Chi(2)\n"
+                        "   1000025    -6.47181797E+02   # Chi(3)\n"
+                        "   1000035     2.07043974E+03   # Chi(4)"
+                    ),
+                    "observables": (
+                        "{'mN1': 103.50265, 'mN2': -103.549311, "
+                        "'mN3': -647.181797,\n 'mN4': 2070.43974, "
+                        "'mC1': 103.08231, 'mC2': 2070.60693, 'mh1': 111.766676}"
+                    ),
+                },
+                {
+                    "title": "File slice · susyhit_slha.out",
+                    "file_slice": (
+                        "DECAY   1000024     0.00000000E+00   # chargino1+ decays\n"
+                        "DECAY   1000023     2.78107992E-14   # neutralino2 decays\n"
+                        "     5.39016778E-03    2     1000022        22"
+                        "   # BR(~chi_20 -> ~chi_10 gam)"
+                    ),
+                    "observables": (
+                        "{'WC1': 0.0, 'WN2': 2.78107992e-14, "
+                        "'BRN22N1a': 0.00539016778}"
+                    ),
+                },
+            ],
             "lexer": "text",
             "notes": [
                 "Example migrated from HinoLLP Grid_MSSM1D_FlexibleSUSY.yaml.",
@@ -858,6 +875,14 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
     if "output" in yaml_cards:
         _manual_section(console, "Output")
         _manual_card(console, title="YAML card", body=_manual_code(yaml_cards["output"], "yaml"))
+    for output_card in cards.get("output_cards", []):
+        _manual_output_card(
+            console,
+            title=output_card["title"],
+            file_slice=output_card["file_slice"],
+            observables=output_card["observables"],
+            lexer=cards["lexer"],
+        )
     if "output_slice" in cards:
         _manual_output_card(
             console,
