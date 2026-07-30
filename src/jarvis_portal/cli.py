@@ -722,8 +722,10 @@ input:
   - name: card
     path: input.slha
     type: SLHA
-    operations:
-      - { name: mH, block: MASS, entry: 25 }
+    actions:
+      - type: SLHA
+        variables:
+          - { name: mH, block: MASS, entry: 25 }
 output:
   - name: spectrum
     path: output.slha
@@ -739,7 +741,7 @@ output:
             "observables": "{'mH': 125.0}",
             "lexer": "text",
             "notes": [
-                "Input operations write block entries from observables or an explicit value.",
+                "The SLHA action writes block entries from observables or an explicit value.",
                 "SLHA support is provided by the core pyslha dependency.",
             ],
         },
@@ -889,6 +891,8 @@ def _render_slha_manual(topic: str, *, dim_markers: bool = False) -> str:
     d2 = _cdots(2, dim=dim_markers)
     d4 = _cdots(4, dim=dim_markers)
     d6 = _cdots(6, dim=dim_markers)
+    d8 = _cdots(8, dim=dim_markers)
+    d10 = _cdots(10, dim=dim_markers)
     if topic == "xslha":
         return "\n".join(
             [
@@ -926,8 +930,10 @@ def _render_slha_manual(topic: str, *, dim_markers: bool = False) -> str:
             f"  │ {d2}- name: card",
             f"  │ {d4}path: input.slha",
             f"  │ {d4}type: SLHA",
-            f"  │ {d4}operations:",
-            f"  │ {d6}- {{ name: \"mH\", block: \"MASS\", entry: 25 }}",
+            f"  │ {d4}actions:",
+            f"  │ {d6}- type: SLHA",
+            f"  │ {d8}variables:",
+            f"  │ {d10}- {{ name: \"mH\", block: \"MASS\", entry: 25 }}",
             "  │",
             "  │ output:",
             f"  │ {d2}- name: spectrum",
@@ -938,7 +944,7 @@ def _render_slha_manual(topic: str, *, dim_markers: bool = False) -> str:
             "  └───────────────────────────────────",
             "",
             f"Note: {d1} means one indentation space.",
-            "  Input operations write block entries from observables or explicit value.",
+            "  The SLHA action writes block entries from observables or explicit value.",
         ]
     )
 

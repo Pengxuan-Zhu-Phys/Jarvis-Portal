@@ -208,6 +208,15 @@ def test_cli_man_json_prints_manual(capsys):
     assert "╭─ Notes" in captured.out
 
 
+def test_cli_man_slha_uses_the_standard_action_schema(capsys):
+    assert main(["man", "slha"]) == 0
+
+    captured = capsys.readouterr()
+    assert "actions:" in captured.out
+    assert "type: SLHA" in captured.out
+    assert "operations:" not in captured.out
+
+
 @pytest.mark.parametrize("topic", ["json", "csv", "tsv", "dat", "wolfram", "slha", "xslha"])
 def test_cli_man_topics_use_the_rich_manual_panel(topic, capsys):
     assert main(["man", topic]) == 0
