@@ -256,20 +256,14 @@ def _manual_panel(console: Console, *, title: str, body: str) -> None:
 
 
 def _manual_topics(registry: Any) -> list[str]:
-    known_topics = ["csv", "dat", "json", "text", "tsv", "wolfram", "slha", "xslha"]
-    topics = [
-        name.casefold()
-        for name in sorted(
+    supported = {
+        str(name).casefold()
+        for name in (
             set(registry.available_formats("input"))
-            | set(registry.available_formats("output")),
-            key=str.lower,
+            | set(registry.available_formats("output"))
         )
-        if name.casefold() in known_topics
-    ]
-    for name in known_topics:
-        if name not in topics and name in {"csv", "dat", "json", "text", "tsv", "wolfram"}:
-            topics.append(name)
-    return sorted(set(topics))
+    }
+    return sorted(topic for topic in supported if _manual_cards(topic) is not None)
 
 
 def _render_manual_index(
@@ -665,7 +659,7 @@ def main(
     label = str(prog or "jportal")
 
     if args in (["-h"], ["--help"]):
-        print(render_help(prog=label, registry_factory=factory))
+        print(render_help(prog=label, registry_factory=factory), end="")
         return 0
 
     if args in (["-v"], ["--version"]):

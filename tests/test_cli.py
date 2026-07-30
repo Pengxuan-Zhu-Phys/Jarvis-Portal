@@ -136,6 +136,12 @@ def test_cli_help_panels_have_one_fixed_width_and_aligned_columns():
     assert "  -h" in rendered and "  -v" in rendered
 
 
+def test_cli_root_help_has_no_extra_trailing_blank_line(capsys):
+    assert main(["-h"]) == 0
+
+    assert not capsys.readouterr().out.endswith("\n\n")
+
+
 def test_cli_help_lists_input_and_output_formats_by_direction(capsys):
     assert main(["-h"]) == 0
 
