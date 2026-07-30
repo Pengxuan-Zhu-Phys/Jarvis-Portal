@@ -511,21 +511,11 @@ def _manual_code(code: str, lexer: str) -> Syntax:
 
 
 def _manual_yaml_cards(yaml_text: str) -> list[tuple[str, str]]:
-    """Split a format spec into observables, input, and output YAML cards."""
+    """Split a format spec into direction-specific YAML cards."""
     lines = yaml_text.strip().splitlines()
-    observables_start = next(
-        (i for i, line in enumerate(lines) if line == "observables:"), None
-    )
     input_start = next((i for i, line in enumerate(lines) if line == "input:"), None)
     output_start = next((i for i, line in enumerate(lines) if line == "output:"), None)
     cards: list[tuple[str, str]] = []
-    if observables_start is not None:
-        observables_end = min(
-            start
-            for start in (input_start, output_start, len(lines))
-            if start is not None and start > observables_start
-        )
-        cards.append(("Observables card", "\n".join(lines[observables_start:observables_end])))
     if input_start is not None:
         input_end = output_start if output_start is not None else len(lines)
         cards.append(("Input YAML card", "\n".join(lines[input_start:input_end])))
@@ -568,8 +558,8 @@ def _manual_output_card(
         body=Group(
             Text("File slice", style="bold yellow"),
             _manual_code(file_slice, lexer),
-            Text("Extracted observables", style="bold green"),
-            _manual_code(observables, "json"),
+            Text("Output observables", style="bold green"),
+            _manual_code(observables, "python"),
         ),
     )
 
@@ -590,9 +580,8 @@ def _table_manual_cards(topic: str) -> dict[str, Any]:
     return {
         "title": f"{topic.upper()} format manual",
         "summary": f"{_FORMAT_DESCRIPTIONS[topic]}; supports input and output.",
+        "input_observables": "{'x': 1.0}",
         "yaml": f"""
-observables:
-  x: 1.0
 input:
   - name: params
     path: input.{topic}
@@ -616,7 +605,7 @@ output:
         "input_after": input_after,
         "output_title": f"Output file slice · output.{topic}",
         "output_slice": output_slice,
-        "observables": '{\n  "chi2": 1.5,\n  "best_mass": 125.0\n}',
+        "observables": "{'chi2': 1.5, 'best_mass': 125.0}",
         "lexer": lexer,
         "notes": [
             "Input variables name their destination column explicitly.",
@@ -633,9 +622,8 @@ def _manual_cards(topic: str) -> dict[str, Any] | None:
         "json": {
             "title": "JSON format manual",
             "summary": "Structured JSON documents with dotted nested-entry paths.",
+            "input_observables": "{'x': 1.0}",
             "yaml": """
-observables:
-  x: 1.0
 input:
   - name: params
     path: input.json
@@ -656,7 +644,7 @@ output:
             "input_after": '{\n  "model": {"mass": 125.0}\n}',
             "output_title": "Output file slice · output.json",
             "output_slice": '{\n  "fit": {"loglike": -1.25}\n}',
-            "observables": '{\n  "likelihood": -1.25\n}',
+            "observables": "{'likelihood': -1.25}",
             "lexer": "json",
             "notes": [
                 "Dotted entries create or read nested JSON object paths.",
@@ -666,9 +654,8 @@ output:
         "wolfram": {
             "title": "Wolfram format manual",
             "summary": "Wolfram Language Associations with dotted paths and list indexes.",
+            "input_observables": "{'x': 1.0}",
             "yaml": """
-observables:
-  x: 1.0
 input:
   - name: params
     path: input.wl
@@ -689,7 +676,7 @@ output:
             "input_after": '<|"SMParameters" -> <|"HiggsMass" -> 125.0|>|>',
             "output_title": "Output file slice · output.wl",
             "output_slice": '<|"Channels" -> {<|"BR" -> 0.58|>}|>',
-            "observables": '{\n  "BR_bb": 0.58\n}',
+            "observables": "{'BR_bb': 0.58}",
             "lexer": "mathematica",
             "notes": [
                 "Dotted paths traverse Associations; numeric parts index lists.",
@@ -723,9 +710,8 @@ input:
         "slha": {
             "title": "SLHA format manual",
             "summary": "SLHA block input and spectrum/decay output through pyslha.",
+            "input_observables": "{'mH': 125.0}",
             "yaml": """
-observables:
-  mH: 125.0
 input:
   - name: card
     path: input.slha
@@ -744,7 +730,7 @@ output:
             "input_after": "BLOCK MASS\n  25   1.250000E+02   # h0",
             "output_title": "Output file slice · output.slha",
             "output_slice": "BLOCK MASS\n  25   1.250000E+02   # h0",
-            "observables": '{\n  "mH": 125.0\n}',
+            "observables": "{'mH': 125.0}",
             "lexer": "text",
             "notes": [
                 "Input operations write block entries from observables or an explicit value.",
@@ -764,7 +750,7 @@ output:
 """,
             "output_title": "Output file slice · spectrum.xslha",
             "output_slice": "BLOCK MASS\n  25   1.250000E+02   # h0",
-            "observables": '{\n  "mH": 125.0\n}',
+            "observables": "{'mH': 125.0}",
             "lexer": "text",
             "notes": [
                 "xSLHA is output-only on the Portal surface.",
@@ -786,6 +772,12 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
 
     console = _manual_console(dim_markers=dim_markers)
     _manual_panel(console, title=cards["title"], body=cards["summary"])
+    if "input_observables" in cards:
+        _manual_card(
+            console,
+            title="Input observables",
+            body=_manual_code(cards["input_observables"], "python"),
+        )
     for title, yaml_card in _manual_yaml_cards(cards["yaml"]):
         _manual_card(console, title=title, body=_manual_code(yaml_card, "yaml"))
     if "input_before" in cards:

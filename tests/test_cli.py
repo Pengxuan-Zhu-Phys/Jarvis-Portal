@@ -194,7 +194,7 @@ def test_cli_man_json_prints_manual(capsys):
     captured = capsys.readouterr()
     assert captured.err == ""
     assert "JSON format manual" in captured.out
-    assert "╭─ Observables card" in captured.out
+    assert "╭─ Input observables" in captured.out
     assert "╭─ Input YAML card" in captured.out
     assert "╭─ Output YAML card" in captured.out
     assert "╭─ Input file slice · input.json" in captured.out
@@ -202,8 +202,8 @@ def test_cli_man_json_prints_manual(capsys):
     assert "After execution" in captured.out
     assert "╭─ Output file slice · output.json" in captured.out
     assert "File slice" in captured.out
-    assert "Extracted observables" in captured.out
-    assert '"likelihood": -1.25' in captured.out
+    assert "Output observables" in captured.out
+    assert "'likelihood': -1.25" in captured.out
     assert "╭─ Notes" in captured.out
 
 
@@ -226,7 +226,7 @@ def test_cli_man_json_can_dim_cdot_markers():
 
     assert DIM in rendered
     assert RESET in rendered
-    assert "Observables card" in rendered
+    assert "Input observables" in rendered
     assert "Input YAML card" in rendered
     assert "Output YAML card" in rendered
 
@@ -238,12 +238,12 @@ def test_cli_man_table_formats_print_manual(topic, capsys):
     captured = capsys.readouterr()
     assert captured.err == ""
     assert f"{topic.upper()} format manual" in captured.out
-    assert "Observables card" in captured.out
+    assert "Input observables" in captured.out
     assert "Input YAML card" in captured.out
     assert "Output YAML card" in captured.out
     assert f"Input file slice · input.{topic}" in captured.out
     assert f"Output file slice · output.{topic}" in captured.out
-    assert "Extracted observables" in captured.out
+    assert "Output observables" in captured.out
 
 
 def test_cli_man_single_direction_formats_render_only_the_available_file_card():
@@ -251,12 +251,12 @@ def test_cli_man_single_direction_formats_render_only_the_available_file_card():
     xslha_manual = render_manual("xslha")
 
     assert "Input file slice · hdecay.in" in text_manual
-    assert "Observables card" not in text_manual
+    assert "Input observables" not in text_manual
     assert "Input YAML card" in text_manual
     assert "Output YAML card" not in text_manual
     assert "Output file slice" not in text_manual
     assert "Input file slice" not in xslha_manual
-    assert "Observables card" not in xslha_manual
+    assert "Input observables" not in xslha_manual
     assert "Input YAML card" not in xslha_manual
     assert "Output YAML card" in xslha_manual
     assert "Output file slice · spectrum.xslha" in xslha_manual
