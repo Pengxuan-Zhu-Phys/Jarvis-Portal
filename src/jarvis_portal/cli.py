@@ -14,6 +14,7 @@ from typing import Any
 import yaml
 from rich.console import Console, Group
 from rich.panel import Panel
+from rich.rule import Rule
 from rich.syntax import Syntax
 from rich.table import Table
 from rich.text import Text
@@ -510,6 +511,11 @@ def _manual_code(code: str, lexer: str) -> Syntax:
     return Syntax(code.strip(), lexer, theme="ansi_dark", word_wrap=True)
 
 
+def _manual_section(console: Console, title: str) -> None:
+    """Print a first-level manual section heading."""
+    console.print(Rule(Text(title, style="bold magenta"), style="dim"))
+
+
 def _manual_yaml_cards(yaml_text: str) -> list[tuple[str, str]]:
     """Split a format spec into direction-specific YAML cards."""
     lines = yaml_text.strip().splitlines()
@@ -518,9 +524,9 @@ def _manual_yaml_cards(yaml_text: str) -> list[tuple[str, str]]:
     cards: list[tuple[str, str]] = []
     if input_start is not None:
         input_end = output_start if output_start is not None else len(lines)
-        cards.append(("Input YAML card", "\n".join(lines[input_start:input_end])))
+        cards.append(("input", "\n".join(lines[input_start:input_end])))
     if output_start is not None:
-        cards.append(("Output YAML card", "\n".join(lines[output_start:])))
+        cards.append(("output", "\n".join(lines[output_start:])))
     return cards
 
 
@@ -772,26 +778,32 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
 
     console = _manual_console(dim_markers=dim_markers)
     _manual_panel(console, title=cards["title"], body=cards["summary"])
+    yaml_cards = dict(_manual_yaml_cards(cards["yaml"]))
+    if "input" in yaml_cards:
+        _manual_section(console, "Input")
     if "input_observables" in cards:
         _manual_card(
             console,
-            title="Input observables",
+            title="Observables",
             body=_manual_code(cards["input_observables"], "python"),
         )
-    for title, yaml_card in _manual_yaml_cards(cards["yaml"]):
-        _manual_card(console, title=title, body=_manual_code(yaml_card, "yaml"))
+    if "input" in yaml_cards:
+        _manual_card(console, title="YAML card", body=_manual_code(yaml_cards["input"], "yaml"))
     if "input_before" in cards:
         _manual_transition_card(
             console,
-            title=cards["input_title"],
+            title=cards["input_title"].replace("Input file", "File", 1),
             before=cards["input_before"],
             after=cards["input_after"],
             lexer=cards["lexer"],
         )
+    if "output" in yaml_cards:
+        _manual_section(console, "Output")
+        _manual_card(console, title="YAML card", body=_manual_code(yaml_cards["output"], "yaml"))
     if "output_slice" in cards:
         _manual_output_card(
             console,
-            title=cards["output_title"],
+            title=cards["output_title"].replace("Output file", "File", 1),
             file_slice=cards["output_slice"],
             observables=cards["observables"],
             lexer=cards["lexer"],

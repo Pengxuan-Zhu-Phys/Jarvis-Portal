@@ -159,21 +159,23 @@ format falls back to `registered Jarvis-Portal IO format`.
 4. `Format manuals`: available manual names and one-line descriptions
 5. `Usage`: the existing `file`, `man`, `-h`, and `-v` forms
 
-Each format topic is a card page, rather than a single framed text block. The
+Each format topic is a card page, rather than a single framed text block. It
+uses first-level `Input` and `Output` sections, rendered as full-width dim
+rules with bold-magenta headings. Cards within a section are subsections. The
 card sequence is:
 
 1. `<FORMAT> format manual`: one-line capability summary
-2. `Input observables`: the Python dictionary of values used by input
+2. `Input` section (input-capable formats only):
+   - `Observables`: the Python dictionary of values used by input
    expressions and operations (input-capable formats that declare values only)
-3. `Input YAML card`: a directly usable input format-spec example
-   (input-capable formats only)
-4. `Output YAML card`: a directly usable output format-spec example
-   (output-capable formats only)
-5. `Input file slice · <path>`: the file state **Before execution** and
-   **After execution** (input-capable formats only)
-6. `Output file slice · <path>`: a representative on-disk file slice and the
-   **Output observables** Python dictionary (output-capable formats only)
-7. `Notes`: concise format constraints and dependency guidance
+   - `YAML card`: a directly usable input format-spec example
+   - `File slice · <path>`: the file state **Before execution** and
+     **After execution**
+3. `Output` section (output-capable formats only):
+   - `YAML card`: a directly usable output format-spec example
+   - `File slice · <path>`: a representative on-disk file slice and the
+     **Output observables** Python dictionary
+4. `Notes`: concise format constraints and dependency guidance
 
 The Text adapter is input-only, so it intentionally has no output card.
 xSLHA is output-only, so it intentionally has no input transition card. Each
