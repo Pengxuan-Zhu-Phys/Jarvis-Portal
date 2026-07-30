@@ -510,6 +510,21 @@ def _manual_code(code: str, lexer: str) -> Syntax:
     return Syntax(code.strip(), lexer, theme="ansi_dark", word_wrap=True)
 
 
+def _manual_yaml_cards(yaml_text: str) -> list[tuple[str, str]]:
+    """Split a format spec into direction-specific YAML cards."""
+    lines = yaml_text.strip().splitlines()
+    input_start = next((i for i, line in enumerate(lines) if line == "input:"), None)
+    output_start = next((i for i, line in enumerate(lines) if line == "output:"), None)
+    cards: list[tuple[str, str]] = []
+    if input_start is not None:
+        shared = lines[:input_start]
+        input_end = output_start if output_start is not None else len(lines)
+        cards.append(("Input YAML card", "\n".join([*shared, *lines[input_start:input_end]])))
+    if output_start is not None:
+        cards.append(("Output YAML card", "\n".join(lines[output_start:])))
+    return cards
+
+
 def _manual_transition_card(
     console: Console,
     *,
@@ -762,7 +777,8 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
 
     console = _manual_console(dim_markers=dim_markers)
     _manual_panel(console, title=cards["title"], body=cards["summary"])
-    _manual_card(console, title="YAML card", body=_manual_code(cards["yaml"], "yaml"))
+    for title, yaml_card in _manual_yaml_cards(cards["yaml"]):
+        _manual_card(console, title=title, body=_manual_code(yaml_card, "yaml"))
     if "input_before" in cards:
         _manual_transition_card(
             console,

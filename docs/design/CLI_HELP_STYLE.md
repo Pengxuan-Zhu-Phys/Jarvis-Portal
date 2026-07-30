@@ -163,12 +163,15 @@ Each format topic is a card page, rather than a single framed text block. The
 card sequence is:
 
 1. `<FORMAT> format manual`: one-line capability summary
-2. `YAML card`: a directly usable format-spec example
-3. `Input file slice · <path>`: the file state **Before execution** and
+2. `Input YAML card`: a directly usable input format-spec example
+   (input-capable formats only)
+3. `Output YAML card`: a directly usable output format-spec example
+   (output-capable formats only)
+4. `Input file slice · <path>`: the file state **Before execution** and
    **After execution** (input-capable formats only)
-4. `Output file slice · <path>`: a representative on-disk file slice and the
+5. `Output file slice · <path>`: a representative on-disk file slice and the
    **Extracted observables** JSON (output-capable formats only)
-5. `Notes`: concise format constraints and dependency guidance
+6. `Notes`: concise format constraints and dependency guidance
 
 The Text adapter is input-only, so it intentionally has no output card.
 xSLHA is output-only, so it intentionally has no input transition card. Each
