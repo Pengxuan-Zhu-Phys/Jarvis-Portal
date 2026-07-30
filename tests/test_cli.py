@@ -207,7 +207,8 @@ def test_cli_man_json_prints_manual(capsys):
     assert "╭─ File slice · output.json" in captured.out
     assert "File slice" in captured.out
     assert "Output observables" in captured.out
-    assert "'likelihood': -1.25" in captured.out
+    assert "'z': 32.54961969261009" in captured.out
+    assert "test.config.x" in captured.out
     assert captured.out.count("╭─ Notes") == 2
     input_notes = captured.out.index("╭─ Notes")
     output_section = captured.out.index(" Output ")

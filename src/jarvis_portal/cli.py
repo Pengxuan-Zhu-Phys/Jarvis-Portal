@@ -654,36 +654,52 @@ def _manual_cards(topic: str) -> dict[str, Any] | None:
     cards = {
         "json": {
             "title": "JSON format manual",
-            "summary": "Structured JSON documents with dotted nested-entry paths.",
-            "input_observables": "{'x': 1.0}",
+            "summary": (
+                "EggBox runtime JSON input with expression writes and a z observable output."
+            ),
+            "input_observables": "{'x': 4.996712554230134, 'y': 4.27025708285245}",
             "yaml": """
 input:
-  - name: params
-    path: input.json
+  - name: inpjson
+    path: "&J/calculators/runtime/program/EggBox/@PackID/input.json"
     type: JSON
     actions:
       - type: Dump
         variables:
-          - { name: mass, expression: "x * 125", entry: "model.mass" }
+          - { name: xx, expression: "x * Pi" }
+          - { name: yy, expression: "y * Pi" }
+          - { name: cx, expression: "(x + y) * Pi", entry: "test.config.x" }
+    save: true
 output:
-  - name: fit
-    path: output.json
+  - name: oupjson
+    path: "&J/calculators/runtime/program/EggBox/@PackID/output.json"
     type: JSON
+    save: true
     variables:
-      - { name: likelihood, entry: "fit.loglike" }
+      - { name: z }
 """,
             "input_title": "Input file slice · input.json",
-            "input_before": '{\n  "model": {}\n}',
-            "input_after": '{\n  "model": {"mass": 125.0}\n}',
+            "input_before": '{\n    "xx":   10,\n    "yy":   10\n}',
+            "input_after": (
+                "{\n"
+                '    "xx": 15.69763545246928,\n'
+                '    "yy": 13.415408280429038,\n'
+                '    "test": {\n'
+                '        "config": {\n'
+                '            "x": 29.113043732898323\n'
+                "        }\n"
+                "    }\n"
+                "}"
+            ),
             "output_title": "Output file slice · output.json",
-            "output_slice": '{\n  "fit": {"loglike": -1.25}\n}',
-            "observables": "{'likelihood': -1.25}",
+            "output_slice": '{"z": 32.54961969261009, "Time": 0.9536228317331004}',
+            "observables": "{'z': 32.54961969261009}",
             "lexer": "json",
             "input_notes": [
-                "Dotted entries create nested JSON object paths.",
-                "Expression inputs return their evaluated name: value item.",
+                "Example uses the EggBox JSON IO paired with the Bridson Operas workflow.",
+                "Dump evaluates x/y expressions and creates the nested test.config.x entry.",
             ],
-            "output_notes": ["Dotted entries read nested JSON object paths."],
+            "output_notes": ["Only z is read; Time remains an unconfigured JSON field."],
         },
         "wolfram": {
             "title": "Wolfram format manual",
