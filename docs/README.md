@@ -9,6 +9,7 @@ Jarvis-Portal is the IO adapter and registry package used by the Jarvis ecosyste
 - [Development](development/DEVELOPMENT.md): local setup, core deps, V1/V2 surfaces, test commands, and build commands.
 - [CLI](development/CLI.md): direct `jportal file`, `jportal man`, `-h`, and `-v` behavior and boundaries.
 - [Architecture](design/ARCHITECTURE.md): package goals, ownership boundary with Jarvis-HEP, V1/V2 product surfaces, registry design, context objects, adapters, built-ins, and non-goals.
+- [CLI Help Style](design/CLI_HELP_STYLE.md): Rich panel geometry, fixed column widths, colors, padding, and Jarvis2 forwarding contract.
 - [Adapter Authoring](development/ADAPTER_AUTHORING.md): how to implement and register new format adapters on V1/V2 surfaces.
 - [Format Catalog](development/FORMAT_CATALOG.md): per-format example directory structure, surface exposure, and Jarvis-HEP YAML alignment rules.
 - [JSON Format Usage](development/JSON_FORMAT.md): Jarvis-HEP-compatible JSON input/output file-spec usage.

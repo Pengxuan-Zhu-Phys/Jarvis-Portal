@@ -1,0 +1,175 @@
+# CLI Help Style
+
+This document defines the visual contract for the `jportal` help pages. It is
+intentionally based on the Rich/Typer help layout used by Jarvis-Lit and
+Jarvis-HEP-v2, so help output remains recognizable across Jarvis command-line
+tools.
+
+## Scope
+
+The contract applies to:
+
+- `jportal -h` and `jportal --help`
+- `jportal man -h` and `jportal man --help`
+- the same pages when rendered through `Jarvis2 portal ...`
+
+It controls presentation only. File execution, manual lookup, accepted
+arguments, exit codes, and version output remain unchanged.
+
+## Width model
+
+The renderer obtains the terminal width with
+`shutil.get_terminal_size().columns` and clamps it to a minimum of 80:
+
+```text
+terminal_width = max(80, shutil.get_terminal_size().columns)
+```
+
+The Rich `Console` and every outer `Panel` use that exact `terminal_width`.
+Therefore, all panels on one help page have the same outer width, including
+the Usage, Commands/Arguments, and Options panels. There is no hard maximum;
+on a wider terminal the panels expand to the terminal width.
+
+The visible outer border occupies exactly `terminal_width` terminal cells,
+including the left border, right border, and panel interior. Rich is
+responsible for display-cell width when styled text or wide Unicode text is
+introduced.
+
+## Panel geometry
+
+Every panel uses the following geometry:
+
+| Property | Value |
+|---|---|
+| Border | Rich rounded box (`Panel` default box) |
+| Border style | `dim` |
+| Title alignment | `left` |
+| Title style | `bold magenta` |
+| Outer width | `terminal_width` |
+| Panel content padding | Rich `Panel` default: one cell left/right, zero cells top/bottom |
+
+The Usage panel contains a styled text block. The Commands/Arguments and
+Options panels contain a borderless Rich `Table` inside the rounded panel.
+The table is configured as follows:
+
+| Table property | Value |
+|---|---|
+| Header | Hidden (`show_header=False`) |
+| Expansion | Full panel content width (`expand=True`) |
+| Internal table box | None (`box=None`) |
+| Edge padding | Disabled (`pad_edge=False`) |
+| Cell padding | `(top/bottom=0, left/right=1)` |
+| Description overflow | Fold/wrap (`overflow="fold"`) |
+
+`pad_edge=False` is significant: it prevents an additional leading cell
+before the first column. This keeps the first visible command or option
+character at the same horizontal position as Jarvis-Lit and Jarvis-HEP-v2.
+
+## Fixed columns
+
+The two label columns are fixed in every Commands/Arguments and Options
+panel:
+
+| Column | Width | Alignment | Style |
+|---|---:|---|---|
+| Primary command/parameter name | 24 cells | Left, no wrap | `bold cyan` |
+| Short option/alias | 6 cells | Left, no wrap | `bold cyan` |
+| Description | Remaining ratio (`ratio=1`) | Left | Default text |
+
+The primary column is called the command column in the Commands panel and the
+parameter column in the Arguments panel, but its width is always 24. The
+description column is not fixed: its width is the remaining panel width after
+the fixed columns, cell padding, and Rich border/content padding have been
+accounted for.
+
+The `man` help page uses the primary column for `FORMAT`. Its type-like
+argument label uses `bold yellow`; the Options panel keeps the normal
+`bold cyan` option styling. Root Commands use `bold cyan` for `file` and
+`man`.
+
+## Usage panel
+
+The Usage label uses `yellow`. The invocation lines use `bold yellow`.
+
+Root help lists the existing invocation forms as separate lines:
+
+```text
+Usage:
+jportal file
+jportal man
+jportal -h
+jportal -v
+```
+
+The program name is injected through `prog`, so the same layout renders:
+
+```text
+Usage:
+Jarvis2 portal file
+Jarvis2 portal man
+Jarvis2 portal -h
+Jarvis2 portal -v
+```
+
+The manual-command help uses the existing format terminology:
+
+```text
+Usage:
+jportal man [FORMAT]
+```
+
+`FORMAT` is the only named argument introduced by the help page. The layout
+must not replace Portal's established `file` and `man` terminology with
+ambiguous names such as `target` or `topic`.
+
+## Content layout
+
+Root help has three panels in this order:
+
+1. `Jarvis-Portal` / `Usage`
+2. `Commands`: `file`, `man`
+3. `Options`: `--help`/`-h`, `--version`/`-v`
+
+`jportal man -h` has three panels in this order:
+
+1. `Manual command` / `Usage`
+2. `Arguments`: `FORMAT`
+3. `Options`: `--help`/`-h`
+
+Descriptions must stay short enough to preserve useful alignment on an 80
+column terminal. Rich folds a description if it exceeds the remaining width;
+the fixed primary and alias columns must not be allowed to wrap.
+
+## Terminal color behavior
+
+The renderer uses `force_terminal=sys.stdout.isatty()` and enables the
+standard Rich color system only for a TTY. Interactive terminals therefore
+receive the configured title, Usage, type, and option colors. Captured or
+redirected output remains readable plain text while retaining the rounded
+Unicode panel geometry.
+
+## Jarvis2 forwarding contract
+
+Jarvis-HEP-v2 must not duplicate or reinterpret this layout. Its existing
+`dispatch_portal` path calls `jarvis_portal.cli.main` and injects only:
+
+- the V2 registry factory; and
+- `prog="Jarvis2 portal"`.
+
+Consequently, `Jarvis2 portal -h` and `jportal -h` must have identical panel
+geometry, column widths, styles, and row descriptions. Only the program name
+in Usage and command examples may differ.
+
+## Regression requirements
+
+Changes to this contract must keep tests covering:
+
+- `jportal -h`
+- `jportal man -h`
+- `jportal -v`
+- equal outer widths for all rendered panels
+- fixed primary and alias columns
+
+When changing a width or padding value, compare a real wide-terminal render
+and a captured non-TTY render. The expected result is that panel borders stay
+equal in width and the first characters in the fixed columns stay aligned.
