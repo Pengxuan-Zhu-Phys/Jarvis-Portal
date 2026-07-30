@@ -579,10 +579,6 @@ def _table_manual_cards(topic: str) -> dict[str, Any]:
         f"chi2{separator}mass{separator}fit_loglike\n"
         f"1.50{separator}125.0{separator}-0.75"
     )
-    if topic == "dat":
-        input_before = "# mass coupling\n0.0 0.0"
-        input_after = "# mass coupling\n125.0 0.314159"
-        output_slice = "# chi2 mass fit_loglike\n1.50 125.0 -0.75"
     return {
         "title": f"{topic.upper()} format manual",
         "summary": f"{_FORMAT_DESCRIPTIONS[topic]}; supports input and output.",
@@ -592,7 +588,7 @@ input:
   - name: params
     path: input.{topic}
     type: {topic.upper()}
-    header: {str(topic != 'dat').lower()}
+    header: true
     actions:
       - type: Dump
         variables:
@@ -601,7 +597,7 @@ output:
   - name: fit
     path: output.{topic}
     type: {topic.upper()}
-    header: {str(topic != 'dat').lower()}
+    header: true
     variables:
       - {{ name: chi2, row: 0 }}
       - {{ name: best_mass, column: mass, row: 0 }}
@@ -692,6 +688,7 @@ output:
         "text": {
             "title": "Text format manual",
             "summary": "Input-only placeholder replacement and whole-file copy actions.",
+            "input_observables": "{'HiggsMass': 125.0}",
             "yaml": """
 input:
   - name: hdecay_input
@@ -701,9 +698,17 @@ input:
       - type: Replace
         variables:
           - { name: HiggsMass, placeholder: ">>>HIGGS_MASS<<<" }
-      - type: File
-        source: upstream_output
 """,
+            "input_action_cards": [
+                (
+                    "File copy YAML card",
+                    """
+actions:
+  - type: File
+    source: upstream_output
+""",
+                )
+            ],
             "input_title": "Input file slice · hdecay.in",
             "input_before": "MASS = >>>HIGGS_MASS<<<",
             "input_after": "MASS = 1.250000E+02",
@@ -791,6 +796,8 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
         )
     if "input" in yaml_cards:
         _manual_card(console, title="YAML card", body=_manual_code(yaml_cards["input"], "yaml"))
+    for title, yaml_card in cards.get("input_action_cards", []):
+        _manual_card(console, title=title, body=_manual_code(yaml_card, "yaml"))
     if "input_before" in cards:
         _manual_transition_card(
             console,

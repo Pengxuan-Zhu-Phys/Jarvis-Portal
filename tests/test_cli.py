@@ -2,11 +2,13 @@ import json
 import math
 
 import pytest
+import yaml
 
 from jarvis_portal import __version__
 from jarvis_portal.cli import (
     DIM,
     RESET,
+    _manual_cards,
     evaluate_runtime_expression,
     main,
     render_help,
@@ -265,8 +267,8 @@ def test_cli_man_single_direction_formats_render_only_the_available_file_card():
     assert " Input " in text_manual
     assert " Output " not in text_manual
     assert "File slice · hdecay.in" in text_manual
-    assert "Observables" not in text_manual
-    assert text_manual.count("YAML card") == 1
+    assert "Observables" in text_manual
+    assert text_manual.count("YAML card") == 2
     assert " Input " not in xslha_manual
     assert " Output " in xslha_manual
     assert "Observables" not in xslha_manual
@@ -278,13 +280,55 @@ def test_runtime_expression_evaluator_supports_pi():
     assert evaluate_runtime_expression("(x + y) * Pi", {"x": 1.0, "y": 2.0}) == 3.0 * math.pi
 
 
-def test_text_manual_describes_replace_and_file_actions():
+def test_text_manual_separates_replace_and_file_copy_actions():
     rendered = render_manual("text")
 
     assert "Text format manual" in rendered
     assert "type: Replace" in rendered
+    assert "File copy YAML card" in rendered
     assert "type: File" in rendered
     assert "source: upstream_output" in rendered
+
+
+def test_cli_man_dat_uses_a_header_when_column_names_are_shown():
+    rendered = render_manual("dat")
+
+    assert "header: true" in rendered
+    assert "# mass coupling" not in rendered
+
+
+@pytest.mark.parametrize("topic", ["json", "wolfram", "text", "csv", "tsv", "dat", "slha", "xslha"])
+def test_manual_yaml_cards_use_only_live_io_sections(topic):
+    cards = _manual_cards(topic)
+    assert cards is not None
+
+    spec = yaml.safe_load(cards["yaml"])
+    assert set(spec).issubset({"input", "output"})
+    for direction in ("input", "output"):
+        for file_spec in spec.get(direction, []):
+            assert {"path", "type"}.issubset(file_spec)
+
+
+@pytest.mark.parametrize("topic", ["json", "wolfram", "csv", "tsv", "dat"])
+def test_manual_input_examples_use_dump_actions(topic):
+    cards = _manual_cards(topic)
+    assert cards is not None
+
+    input_spec = yaml.safe_load(cards["yaml"])["input"][0]
+    assert input_spec["actions"][0]["type"] == "Dump"
+
+
+def test_manual_slha_example_uses_the_live_slha_action_schema():
+    cards = _manual_cards("slha")
+    assert cards is not None
+
+    input_spec = yaml.safe_load(cards["yaml"])["input"][0]
+    assert input_spec["actions"] == [
+        {
+            "type": "SLHA",
+            "variables": [{"name": "mH", "block": "MASS", "entry": 25}],
+        }
+    ]
 
 
 def test_cli_rejects_non_mapping_yaml(tmp_path, capsys):
