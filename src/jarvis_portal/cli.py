@@ -12,8 +12,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from rich.console import Console
+from rich.console import Console, Group
 from rich.panel import Panel
+from rich.syntax import Syntax
 from rich.table import Table
 from rich.text import Text
 
@@ -490,12 +491,296 @@ def _render_manual_index(
     return console.file.getvalue()
 
 
-def _render_manual_topic(*, raw: str, dim_markers: bool) -> str:
-    lines = raw.splitlines()
-    title = lines[0] if lines else "Jarvis-Portal manual"
-    body = "\\n".join(lines[1:]).lstrip("\\n")
+def _manual_card(console: Console, *, title: str, body: Any) -> None:
+    console.print(
+        Panel(
+            body,
+            title=Text(title, style="bold magenta"),
+            title_align="left",
+            border_style="dim",
+            width=console.width,
+        )
+    )
+
+
+def _manual_code(code: str, lexer: str) -> Syntax:
+    return Syntax(code.strip(), lexer, theme="ansi_dark", word_wrap=True)
+
+
+def _manual_transition_card(
+    console: Console,
+    *,
+    title: str,
+    before: str,
+    after: str,
+    lexer: str,
+) -> None:
+    _manual_card(
+        console,
+        title=title,
+        body=Group(
+            Text("Before execution", style="bold yellow"),
+            _manual_code(before, lexer),
+            Text("After execution", style="bold green"),
+            _manual_code(after, lexer),
+        ),
+    )
+
+
+def _manual_output_card(
+    console: Console,
+    *,
+    title: str,
+    file_slice: str,
+    observables: str,
+    lexer: str,
+) -> None:
+    _manual_card(
+        console,
+        title=title,
+        body=Group(
+            Text("File slice", style="bold yellow"),
+            _manual_code(file_slice, lexer),
+            Text("Extracted observables", style="bold green"),
+            _manual_code(observables, "json"),
+        ),
+    )
+
+
+def _table_manual_cards(topic: str) -> dict[str, Any]:
+    separator = {"csv": ",", "tsv": "\t", "dat": " "}[topic]
+    lexer = "csv" if topic in {"csv", "tsv"} else "text"
+    input_before = f"mass{separator}coupling\n0.0{separator}0.0"
+    input_after = f"mass{separator}coupling\n125.0{separator}0.314159"
+    output_slice = (
+        f"chi2{separator}mass{separator}fit_loglike\n"
+        f"1.50{separator}125.0{separator}-0.75"
+    )
+    if topic == "dat":
+        input_before = "# mass coupling\n0.0 0.0"
+        input_after = "# mass coupling\n125.0 0.314159"
+        output_slice = "# chi2 mass fit_loglike\n1.50 125.0 -0.75"
+    return {
+        "title": f"{topic.upper()} format manual",
+        "summary": f"{_FORMAT_DESCRIPTIONS[topic]}; supports input and output.",
+        "yaml": f"""
+observables:
+  x: 1.0
+input:
+  - name: params
+    path: input.{topic}
+    type: {topic.upper()}
+    header: {str(topic != 'dat').lower()}
+    actions:
+      - type: Dump
+        variables:
+          - {{ name: mass, expression: "x * 125", column: mass }}
+output:
+  - name: fit
+    path: output.{topic}
+    type: {topic.upper()}
+    header: {str(topic != 'dat').lower()}
+    variables:
+      - {{ name: chi2, row: 0 }}
+      - {{ name: best_mass, column: mass, row: 0 }}
+""",
+        "input_title": f"Input file slice · input.{topic}",
+        "input_before": input_before,
+        "input_after": input_after,
+        "output_title": f"Output file slice · output.{topic}",
+        "output_slice": output_slice,
+        "observables": '{\n  "chi2": 1.5,\n  "best_mass": 125.0\n}',
+        "lexer": lexer,
+        "notes": [
+            "Input variables name their destination column explicitly.",
+            "Output column defaults to the variable name when omitted.",
+            "Omitting row reads the whole column; missing rows are omitted.",
+        ],
+    }
+
+
+def _manual_cards(topic: str) -> dict[str, Any] | None:
+    if topic in {"csv", "tsv", "dat"}:
+        return _table_manual_cards(topic)
+    cards = {
+        "json": {
+            "title": "JSON format manual",
+            "summary": "Structured JSON documents with dotted nested-entry paths.",
+            "yaml": """
+observables:
+  x: 1.0
+input:
+  - name: params
+    path: input.json
+    type: JSON
+    actions:
+      - type: Dump
+        variables:
+          - { name: mass, expression: "x * 125", entry: "model.mass" }
+output:
+  - name: fit
+    path: output.json
+    type: JSON
+    variables:
+      - { name: likelihood, entry: "fit.loglike" }
+""",
+            "input_title": "Input file slice · input.json",
+            "input_before": '{\n  "model": {}\n}',
+            "input_after": '{\n  "model": {"mass": 125.0}\n}',
+            "output_title": "Output file slice · output.json",
+            "output_slice": '{\n  "fit": {"loglike": -1.25}\n}',
+            "observables": '{\n  "likelihood": -1.25\n}',
+            "lexer": "json",
+            "notes": [
+                "Dotted entries create or read nested JSON object paths.",
+                "Expression inputs return their evaluated name: value item.",
+            ],
+        },
+        "wolfram": {
+            "title": "Wolfram format manual",
+            "summary": "Wolfram Language Associations with dotted paths and list indexes.",
+            "yaml": """
+observables:
+  x: 1.0
+input:
+  - name: params
+    path: input.wl
+    type: Wolfram
+    actions:
+      - type: Dump
+        variables:
+          - { name: mass, expression: "x * 125", entry: "SMParameters.HiggsMass" }
+output:
+  - name: result
+    path: output.wl
+    type: Wolfram
+    variables:
+      - { name: BR_bb, entry: "Channels.0.BR" }
+""",
+            "input_title": "Input file slice · input.wl",
+            "input_before": '<|"SMParameters" -> <||>|>',
+            "input_after": '<|"SMParameters" -> <|"HiggsMass" -> 125.0|>|>',
+            "output_title": "Output file slice · output.wl",
+            "output_slice": '<|"Channels" -> {<|"BR" -> 0.58|>}|>',
+            "observables": '{\n  "BR_bb": 0.58\n}',
+            "lexer": "mathematica",
+            "notes": [
+                "Dotted paths traverse Associations; numeric parts index lists.",
+                "Missing output entries are emitted as null.",
+            ],
+        },
+        "text": {
+            "title": "Text format manual",
+            "summary": "Input-only placeholder replacement and whole-file copy actions.",
+            "yaml": """
+input:
+  - name: hdecay_input
+    path: hdecay.in
+    type: Text
+    actions:
+      - type: Replace
+        variables:
+          - { name: HiggsMass, placeholder: ">>>HIGGS_MASS<<<" }
+      - type: File
+        source: upstream_output
+""",
+            "input_title": "Input file slice · hdecay.in",
+            "input_before": "MASS = >>>HIGGS_MASS<<<",
+            "input_after": "MASS = 1.250000E+02",
+            "lexer": "text",
+            "notes": [
+                "Replace formats numeric values using scientific notation.",
+                "File copies the runtime path stored under source byte-for-byte.",
+            ],
+        },
+        "slha": {
+            "title": "SLHA format manual",
+            "summary": "SLHA block input and spectrum/decay output through pyslha.",
+            "yaml": """
+observables:
+  mH: 125.0
+input:
+  - name: card
+    path: input.slha
+    type: SLHA
+    operations:
+      - { name: mH, block: MASS, entry: 25 }
+output:
+  - name: spectrum
+    path: output.slha
+    type: SLHA
+    variables:
+      - { name: mH, block: MASS, entry: 25 }
+""",
+            "input_title": "Input file slice · input.slha",
+            "input_before": "BLOCK MASS\n  25   0.000000E+00   # h0",
+            "input_after": "BLOCK MASS\n  25   1.250000E+02   # h0",
+            "output_title": "Output file slice · output.slha",
+            "output_slice": "BLOCK MASS\n  25   1.250000E+02   # h0",
+            "observables": '{\n  "mH": 125.0\n}',
+            "lexer": "text",
+            "notes": [
+                "Input operations write block entries from observables or an explicit value.",
+                "SLHA support is provided by the core pyslha dependency.",
+            ],
+        },
+        "xslha": {
+            "title": "xSLHA format manual",
+            "summary": "Output-only extended SLHA spectrum and decay read-back through xslha.",
+            "yaml": """
+output:
+  - name: spectrum
+    path: spectrum.xslha
+    type: xSLHA
+    variables:
+      - { name: mH, block: MASS, entry: 25 }
+""",
+            "output_title": "Output file slice · spectrum.xslha",
+            "output_slice": "BLOCK MASS\n  25   1.250000E+02   # h0",
+            "observables": '{\n  "mH": 125.0\n}',
+            "lexer": "text",
+            "notes": [
+                "xSLHA is output-only on the Portal surface.",
+                "xSLHA support is provided by the core xslha dependency.",
+            ],
+        },
+    }
+    return cards.get(topic)
+
+
+def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
+    cards = _manual_cards(topic)
+    if cards is None:
+        lines = raw.splitlines()
+        title = lines[0] if lines else "Jarvis-Portal manual"
+        console = _manual_console(dim_markers=dim_markers)
+        _manual_panel(console, title=title, body="\n".join(lines[1:]).lstrip("\n"))
+        return console.file.getvalue()
+
     console = _manual_console(dim_markers=dim_markers)
-    _manual_panel(console, title=title, body=body)
+    _manual_panel(console, title=cards["title"], body=cards["summary"])
+    _manual_card(console, title="YAML card", body=_manual_code(cards["yaml"], "yaml"))
+    if "input_before" in cards:
+        _manual_transition_card(
+            console,
+            title=cards["input_title"],
+            before=cards["input_before"],
+            after=cards["input_after"],
+            lexer=cards["lexer"],
+        )
+    if "output_slice" in cards:
+        _manual_output_card(
+            console,
+            title=cards["output_title"],
+            file_slice=cards["output_slice"],
+            observables=cards["observables"],
+            lexer=cards["lexer"],
+        )
+    _manual_card(
+        console,
+        title="Notes",
+        body=Text("\n".join(f"• {note}" for note in cards["notes"])),
+    )
     return console.file.getvalue()
 
 
@@ -509,13 +794,20 @@ def render_manual(
     factory = registry_factory or _default_registry_factory
     if topic is None:
         return _render_manual_index(registry_factory=factory, prog=prog)
+    normalized = str(topic).strip().casefold()
+    if _manual_cards(normalized) is not None:
+        return _render_manual_topic(topic=normalized, raw="", dim_markers=dim_markers)
     raw = _render_manual_text(
         topic,
         dim_markers=dim_markers,
         registry_factory=factory,
         prog=prog,
     )
-    return _render_manual_topic(raw=raw, dim_markers=dim_markers)
+    return _render_manual_topic(
+        topic=normalized,
+        raw=raw,
+        dim_markers=dim_markers,
+    )
 
 
 def _render_slha_manual(topic: str, *, dim_markers: bool = False) -> str:

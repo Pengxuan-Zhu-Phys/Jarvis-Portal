@@ -159,20 +159,23 @@ format falls back to `registered Jarvis-Portal IO format`.
 4. `Format manuals`: available manual names and one-line descriptions
 5. `Usage`: the existing `file`, `man`, `-h`, and `-v` forms
 
-Each format topic (`json`, `csv`, `tsv`, `dat`, `wolfram`, `slha`, and
-`xslha`, plus any currently available topic) is rendered as one rounded Rich
-panel. The panel title is the existing topic title, such as `JSON format
-manual`, and the body retains the existing YAML examples, notes, observable
-contracts, and screen-output examples. The body is allowed to wrap inside the
-fixed-width panel; manual content must not change its command or format
-semantics as a result of presentation changes.
+Each format topic is a card page, rather than a single framed text block. The
+card sequence is:
 
-Manual topic panels use the same dimensions as every other panel: the outer
-width is `terminal_width`, the border is `dim`, the title is left-aligned and
-`bold magenta`, and the default Panel content padding is retained. When a
-manual contains indentation markers, Rich parses the existing ANSI dim
-markers so they remain dim on an interactive terminal and remain readable in
-captured output.
+1. `<FORMAT> format manual`: one-line capability summary
+2. `YAML card`: a directly usable format-spec example
+3. `Input file slice · <path>`: the file state **Before execution** and
+   **After execution** (input-capable formats only)
+4. `Output file slice · <path>`: a representative on-disk file slice and the
+   **Extracted observables** JSON (output-capable formats only)
+5. `Notes`: concise format constraints and dependency guidance
+
+The Text adapter is input-only, so it intentionally has no output card.
+xSLHA is output-only, so it intentionally has no input transition card. Each
+card uses the same `terminal_width`, `dim` rounded border, left-aligned
+`bold magenta` title, and Panel padding as the help pages. YAML and file
+slices use Rich syntax rendering; the surrounding card geometry remains
+stable when syntax coloring is disabled for captured output.
 
 Descriptions must stay short enough to preserve useful alignment on an 80
 column terminal. Rich folds a description if it exceeds the remaining width;
