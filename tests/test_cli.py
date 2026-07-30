@@ -217,7 +217,7 @@ def test_cli_man_slha_uses_the_standard_action_schema(capsys):
     assert "actions:" in captured.out
     assert "type: SLHA" in captured.out
     assert "type: Replace" in captured.out
-    assert "Optional: replace card placeholders" in captured.out
+    assert "# - type: Replace" not in captured.out
     assert "operations:" not in captured.out
 
 
@@ -288,7 +288,7 @@ def test_text_manual_lists_replace_and_file_copy_actions_in_one_yaml_card():
     assert "Text format manual" in rendered
     assert "type: Replace" in rendered
     assert "type: File" in rendered
-    assert "Alternative: use File instead of Replace" in rendered
+    assert "# - type: File" not in rendered
     assert "source: upstream_output" in rendered
 
 
@@ -326,6 +326,10 @@ def test_manual_slha_example_uses_the_live_slha_action_schema():
 
     input_spec = yaml.safe_load(cards["yaml"])["input"][0]
     assert input_spec["actions"] == [
+        {
+            "type": "Replace",
+            "variables": [{"name": "tanbeta", "placeholder": "@TB@"}],
+        },
         {
             "type": "SLHA",
             "variables": [{"name": "mH", "block": "MASS", "entry": 25}],

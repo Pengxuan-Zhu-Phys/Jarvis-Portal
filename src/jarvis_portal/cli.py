@@ -698,9 +698,8 @@ input:
       - type: Replace
         variables:
           - { name: HiggsMass, placeholder: ">>>HIGGS_MASS<<<" }
-      # Alternative: use File instead of Replace to copy a runtime file.
-      # - type: File
-      #   source: upstream_output
+      - type: File
+        source: upstream_output
 """,
             "input_title": "Input file slice · hdecay.in",
             "input_before": "MASS = >>>HIGGS_MASS<<<",
@@ -708,23 +707,22 @@ input:
             "lexer": "text",
             "notes": [
                 "Replace formats numeric values using scientific notation.",
-                "File copies the runtime path stored under source byte-for-byte.",
+                "Actions run in order; File is terminal and copies source byte-for-byte.",
             ],
         },
         "slha": {
             "title": "SLHA format manual",
             "summary": "SLHA block input and spectrum/decay output through pyslha.",
-            "input_observables": "{'mH': 125.0}",
+            "input_observables": "{'mH': 125.0, 'tanbeta': 10.0}",
             "yaml": """
 input:
   - name: card
     path: input.slha
     type: SLHA
     actions:
-      # Optional: replace card placeholders before writing SLHA block entries.
-      # - type: Replace
-      #   variables:
-      #     - { name: tanbeta, placeholder: "@TB@" }
+      - type: Replace
+        variables:
+          - { name: tanbeta, placeholder: "@TB@" }
       - type: SLHA
         variables:
           - { name: mH, block: MASS, entry: 25 }
@@ -736,15 +734,15 @@ output:
       - { name: mH, block: MASS, entry: 25 }
 """,
             "input_title": "Input file slice · input.slha",
-            "input_before": "BLOCK MASS\n  25   0.000000E+00   # h0",
-            "input_after": "BLOCK MASS\n  25   1.250000E+02   # h0",
+            "input_before": "# TANBETA = @TB@\nBLOCK MASS\n  25   0.000000E+00   # h0",
+            "input_after": "# TANBETA = 1.00000000E+01\nBLOCK MASS\n  25   1.250000E+02   # h0",
             "output_title": "Output file slice · output.slha",
             "output_slice": "BLOCK MASS\n  25   1.250000E+02   # h0",
             "observables": "{'mH': 125.0}",
             "lexer": "text",
             "notes": [
                 "The SLHA action writes block entries from observables or an explicit value.",
-                "Replace may be enabled before SLHA when the card has text placeholders.",
+                "Replace runs before SLHA and can fill text placeholders in the card.",
                 "SLHA support is provided by the core pyslha dependency.",
             ],
         },
