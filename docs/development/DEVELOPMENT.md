@@ -63,7 +63,7 @@ Prefer `pip install -e ".[dev]"` for day-to-day work.
 
 | Surface | Import | Formats on default registry |
 |---------|--------|-----------------------------|
-| **V1** (top-level) | `from jarvis_portal import create_default_registry` | JSON, CSV, TSV, DAT, Wolfram |
+| **V1** (top-level) | `from jarvis_portal import create_default_registry` | JSON, CSV, TSV, DAT, Wolfram, Text (input) |
 | **V2** | `from jarvis_portal.v2 import create_default_registry` | above + SLHA, xSLHA |
 
 When testing HEP formats, import from `jarvis_portal.v2`. Top-level factories stay on the historical V1 surface for Jarvis-HEP V1 compatibility.

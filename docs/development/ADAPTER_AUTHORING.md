@@ -132,7 +132,7 @@ v2_registry = create_v2_registry()
 
 | Surface | Location | Formats |
 |---------|----------|---------|
-| V1 | `jarvis_portal.v1.registry.EXPOSED_FORMATS` | `json`, `csv`, `tsv`, `dat`, `wolfram` |
+| V1 | `jarvis_portal.v1.registry.EXPOSED_FORMATS` | `json`, `csv`, `tsv`, `dat`, `wolfram`, `text` |
 | V2 | `jarvis_portal.v2.registry.EXPOSED_FORMATS` | above + `slha`, `xslha` |
 
 Add a format to a surface's `EXPOSED_FORMATS` and builtins only after its adapter behavior is tested, and keep this document in sync when the constants change.

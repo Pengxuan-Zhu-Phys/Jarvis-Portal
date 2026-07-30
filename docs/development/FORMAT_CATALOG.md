@@ -58,7 +58,7 @@ Formats may ship as adapter code and examples before every product surface expos
 
 | Surface | Default exposed formats |
 |---------|-------------------------|
-| **V1** (`jarvis_portal` / `jarvis_portal.v1`) | JSON, CSV, TSV, DAT, Wolfram |
+| **V1** (`jarvis_portal` / `jarvis_portal.v1`) | JSON, CSV, TSV, DAT, Wolfram, Text (input) |
 | **V2** (`jarvis_portal.v2`) | V1 formats + **SLHA**, **xSLHA** |
 
 `EXPOSED_FORMATS` lives in `jarvis_portal.v1.registry` and `jarvis_portal.v2.registry`. Entry points in `pyproject.toml` may list all package adapters; each surface's allow-list decides what `create_entry_point_registry()` loads by default.
@@ -149,6 +149,7 @@ For every new format:
 - [TSV](../../examples/formats/tsv/README.md) — [usage](TABLE_FORMATS.md)
 - [DAT](../../examples/formats/dat/README.md) — [usage](TABLE_FORMATS.md)
 - [Wolfram](../../examples/formats/wolfram/README.md) — [usage](WOLFRAM_FORMAT.md)
+- [Text](../../examples/formats/text/README.md) — input placeholder and whole-file replacement
 
 ### Exposed on V2 only
 

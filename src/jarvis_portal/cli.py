@@ -246,7 +246,7 @@ def _render_manual_text(
         inputs = registry.available_formats("input")
         outputs = registry.available_formats("output")
         # Manual topics for formats that have dedicated write-ups below.
-        known_topics = ["csv", "dat", "json", "tsv", "wolfram", "slha", "xslha"]
+        known_topics = ["csv", "dat", "json", "text", "tsv", "wolfram", "slha", "xslha"]
         topics = [
             name.casefold()
             for name in sorted(set(inputs) | set(outputs), key=str.lower)
@@ -254,7 +254,7 @@ def _render_manual_text(
         ]
         # Always list known topics that have manuals even if not registered.
         for name in known_topics:
-            if name not in topics and name in {"csv", "dat", "json", "tsv", "wolfram"}:
+            if name not in topics and name in {"csv", "dat", "json", "text", "tsv", "wolfram"}:
                 topics.append(name)
         topics = sorted(set(topics))
         topic_lines = [f"  {name}" for name in topics]
@@ -348,6 +348,9 @@ def _render_manual_text(
     if normalized in {"slha", "xslha"}:
         return _render_slha_manual(normalized, dim_markers=dim_markers)
 
+    if normalized == "text":
+        return _render_text_manual(dim_markers=dim_markers)
+
     if normalized == "wolfram":
         d1 = _cdots(1, dim=dim_markers)
         d2 = _cdots(2, dim=dim_markers)
@@ -418,7 +421,7 @@ def _manual_console(*, dim_markers: bool = False) -> Console:
 
 
 def _manual_panel(console: Console, *, title: str, body: str) -> None:
-    body_text = Text.from_ansi(body) if "\\033[" in body else Text(body)
+    body_text = Text.from_ansi(body) if "\033[" in body else Text(body)
     console.print(
         Panel(
             body_text,
@@ -431,7 +434,7 @@ def _manual_panel(console: Console, *, title: str, body: str) -> None:
 
 
 def _manual_topics(registry: Any) -> list[str]:
-    known_topics = ["csv", "dat", "json", "tsv", "wolfram", "slha", "xslha"]
+    known_topics = ["csv", "dat", "json", "text", "tsv", "wolfram", "slha", "xslha"]
     topics = [
         name.casefold()
         for name in sorted(
@@ -442,7 +445,7 @@ def _manual_topics(registry: Any) -> list[str]:
         if name.casefold() in known_topics
     ]
     for name in known_topics:
-        if name not in topics and name in {"csv", "dat", "json", "tsv", "wolfram"}:
+        if name not in topics and name in {"csv", "dat", "json", "text", "tsv", "wolfram"}:
             topics.append(name)
     return sorted(set(topics))
 
@@ -457,7 +460,7 @@ def _render_manual_index(
     outputs = registry.available_formats("output")
     topics = _manual_topics(registry)
     console = _manual_console()
-    overview = "\\n".join(
+    overview = "\n".join(
         [
             "Supported formats:",
             f"  input: {', '.join(inputs)}",
@@ -807,6 +810,48 @@ def render_manual(
         topic=normalized,
         raw=raw,
         dim_markers=dim_markers,
+    )
+
+
+def _render_text_manual(*, dim_markers: bool = False) -> str:
+    d1 = _cdots(1, dim=dim_markers)
+    d2 = _cdots(2, dim=dim_markers)
+    d4 = _cdots(4, dim=dim_markers)
+    d6 = _cdots(6, dim=dim_markers)
+    d8 = _cdots(8, dim=dim_markers)
+    d10 = _cdots(10, dim=dim_markers)
+    return "\n".join(
+        [
+            "Text format manual",
+            "",
+            "Direction: input only (plain-text placeholder or whole-file replacement).",
+            "",
+            "YAML shape:",
+            "  ┌─ YAML ─────────────────────────────",
+            "  │ input:",
+            f"  │ {d2}- name: hdecay_input",
+            f"  │ {d4}path: hdecay.in",
+            f"  │ {d4}type: Text",
+            f"  │ {d4}actions:",
+            f"  │ {d6}- type: Replace",
+            f"  │ {d8}variables:",
+            (
+                f"  │ {d10}- {{ name: \"HiggsMass\", "
+                'placeholder: ">>>HIGGS_MASS<<<" }'
+            ),
+            (
+                f"  │ {d10}- {{ name: \"CharmMass\", "
+                'placeholder: ">>>CHARM_MASS<<<", expression: "0.986" }'
+            ),
+            f"  │ {d6}- type: File",
+            f"  │ {d8}source: upstream_output",
+            "  └───────────────────────────────────",
+            "",
+            f"Note: {d1} means one indentation space.",
+            "  Replace values are formatted as scientific-notation floats.",
+            "  Jarvis-HEP evaluates expression and supplies the resulting value.",
+            "  File copies the runtime path stored under source byte-for-byte.",
+        ]
     )
 
 

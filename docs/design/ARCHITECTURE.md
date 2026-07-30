@@ -45,7 +45,7 @@ Adapters are shared under `jarvis_portal.adapters`. Interface factories are vers
 
 | Surface | Import | Default formats |
 |---------|--------|-----------------|
-| **V1** (top-level and `jarvis_portal.v1`) | `from jarvis_portal import create_entry_point_registry` | JSON, CSV, TSV, DAT, Wolfram |
+| **V1** (top-level and `jarvis_portal.v1`) | `from jarvis_portal import create_entry_point_registry` | JSON, CSV, TSV, DAT, Wolfram, Text (input) |
 | **V2** | `from jarvis_portal.v2 import create_entry_point_registry` | above **+ SLHA, xSLHA** |
 
 Layout:
@@ -131,6 +131,7 @@ Base formats (V1 and V2), registered via `jarvis_portal.v1.builtins` / `jarvis_p
 HEP formats (V2 only):
 
 - `SLHA`: input and output via `pyslha` (core dependency). Supports Jarvis-HEP-style Replace/SLHA actions and block/entry variables.
+- `Text`: input only. Supports Jarvis-HEP-style `Replace` placeholders and terminal `File` actions that copy an upstream runtime file byte-for-byte.
 - `xSLHA`: output-only via `xslha` (core dependency). Reads blocks, decays, and related values; `write_input` is unsupported.
 
 `pyslha` and `xslha` ship as core package dependencies. Legacy install extras `[slha]` / `[xslha]` / `[all]` remain as empty aliases for older install lines.

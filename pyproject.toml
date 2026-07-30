@@ -48,6 +48,7 @@ csv = "jarvis_portal.adapters.csv:CsvAdapter"
 tsv = "jarvis_portal.adapters.tsv:TsvAdapter"
 dat = "jarvis_portal.adapters.dat:DatAdapter"
 wolfram = "jarvis_portal.adapters.wolfram:WolframAdapter"
+text = "jarvis_portal.adapters.text:TextAdapter"
 slha = "jarvis_portal.adapters.slha:SLHAAdapter"
 xslha = "jarvis_portal.adapters.xslha:XSLHAAdapter"
 

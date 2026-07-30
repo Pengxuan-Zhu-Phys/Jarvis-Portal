@@ -58,7 +58,7 @@ def test_missing_adapter_error_lists_available_formats():
 
 
 def test_v1_default_registry_excludes_slha():
-    """Top-level / V1 surface keeps historical five base formats only."""
+    """Top-level / V1 surface includes Text but keeps HEP formats excluded."""
     registry = create_default_registry()
 
     assert "JSON" in registry.available_formats("input")
@@ -67,6 +67,8 @@ def test_v1_default_registry_excludes_slha():
     assert "DAT" in registry.available_formats("output")
     assert "Wolfram" in registry.available_formats("input")
     assert "Wolfram" in registry.available_formats("output")
+    assert "Text" in registry.available_formats("input")
+    assert "Text" not in registry.available_formats("output")
     assert "SLHA" not in registry.available_formats("input")
     assert "xSLHA" not in registry.available_formats("output")
     assert "File" not in registry.available_formats("input")
@@ -102,7 +104,7 @@ def test_registry_lists_adapters_once_v1():
 
     names = [adapter.format_name for adapter in registry.adapters()]
 
-    assert names == ["CSV", "DAT", "JSON", "TSV", "Wolfram"]
+    assert names == ["CSV", "DAT", "JSON", "Text", "TSV", "Wolfram"]
 
 
 def test_registry_lists_adapters_v2_includes_hep():

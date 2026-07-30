@@ -14,8 +14,8 @@ from jarvis_portal.core.registry import (
     discover_entry_points,
 )
 
-# V1 product surface keeps the historical five base formats only.
-EXPOSED_FORMATS = frozenset({"json", "csv", "tsv", "dat", "wolfram"})
+# V1 product surface keeps the base formats and plain-text input support.
+EXPOSED_FORMATS = frozenset({"json", "csv", "tsv", "dat", "wolfram", "text"})
 
 _DEFAULT_REGISTRY: IORegistry | None = None
 

@@ -8,7 +8,7 @@ It provides format-specific read/write behavior for scientific file formats used
 
 | Surface | Import | Default formats |
 |---------|--------|-----------------|
-| **V1** (top-level / `jarvis_portal.v1`) | `from jarvis_portal import create_entry_point_registry` | JSON, CSV, TSV, DAT, Wolfram |
+| **V1** (top-level / `jarvis_portal.v1`) | `from jarvis_portal import create_entry_point_registry` | JSON, CSV, TSV, DAT, Wolfram, Text (input) |
 | **V2** | `from jarvis_portal.v2 import create_entry_point_registry` | above **+ SLHA, xSLHA** |
 
 Shared IO implementations live under `jarvis_portal.adapters`. Do not call V1 factory
@@ -23,6 +23,7 @@ Jarvis-Portal owns:
 - format adapter registration and lookup
 - JSON and Wolfram nested entry reads/writes
 - CSV, TSV, and DAT table reads/writes
+- plain-text input placeholder replacement and upstream-file copying
 - future adapters for ROOT, HepMC, LHE, YODA, SPheno, MadGraph cards, and related HEP formats
 
 Jarvis-HEP owns:

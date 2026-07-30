@@ -1,0 +1,26 @@
+Calculators:
+  Modules:
+    - name: HDECAY
+      execution:
+        input:
+          - name: hdecay_input
+            path: "&J/calculators/runtime/program/HDECAY/@PackID/hdecay.in"
+            type: Text
+            actions:
+              - type: Replace
+                variables:
+                  - {name: HiggsMass, placeholder: ">>>HIGGS_MASS<<<"}
+                  - {name: TopMass, placeholder: ">>>TOP_MASS<<<"}
+                  - {name: CharmMass, placeholder: ">>>CHARM_MASS<<<", expression: "0.986"}
+            save: false
+
+    - name: Consumer
+      execution:
+        input:
+          - name: copied_input
+            path: "&J/calculators/runtime/program/Consumer/@PackID/input.txt"
+            type: Text
+            actions:
+              - type: File
+                source: upstream_output
+            save: false

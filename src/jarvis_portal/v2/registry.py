@@ -16,7 +16,9 @@ from jarvis_portal.core.registry import (
 )
 
 # V2 product surface: base formats + HEP calculator formats.
-EXPOSED_FORMATS = frozenset({"json", "csv", "tsv", "dat", "wolfram", "slha", "xslha"})
+EXPOSED_FORMATS = frozenset(
+    {"json", "csv", "tsv", "dat", "wolfram", "text", "slha", "xslha"}
+)
 
 _DEFAULT_REGISTRY: IORegistry | None = None
 

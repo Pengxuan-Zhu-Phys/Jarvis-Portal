@@ -1,0 +1,13 @@
+observables:
+  HiggsMass: 125.0
+  TopMass: 172.5
+input:
+  - name: hdecay_input
+    path: examples/formats/text/hdecay.in
+    type: Text
+    actions:
+      - type: Replace
+        variables:
+          - {name: HiggsMass, placeholder: ">>>HIGGS_MASS<<<"}
+          - {name: TopMass, placeholder: ">>>TOP_MASS<<<"}
+          - {name: CharmMass, placeholder: ">>>CHARM_MASS<<<", expression: "0.986"}
