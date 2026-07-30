@@ -6,6 +6,7 @@ import yaml
 
 from jarvis_portal import __version__
 from jarvis_portal.cli import (
+    CDOT,
     DIM,
     RESET,
     _manual_cards,
@@ -252,6 +253,7 @@ def test_cli_man_json_can_dim_cdot_markers():
 
     assert DIM in rendered
     assert RESET in rendered
+    assert CDOT in rendered
     assert "Input" in rendered
     assert "Output" in rendered
     assert "Observables" in rendered

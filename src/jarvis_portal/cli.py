@@ -507,8 +507,35 @@ def _manual_card(console: Console, *, title: str, body: Any) -> None:
     )
 
 
-def _manual_code(code: str, lexer: str) -> Syntax:
-    return Syntax(code.strip(), lexer, theme="ansi_dark", word_wrap=True)
+def _manual_code(code: str, lexer: str, *, show_indent_markers: bool = False) -> Syntax | Text:
+    code = code.strip()
+    syntax = Syntax(code, lexer, theme="ansi_dark", word_wrap=True)
+    if not show_indent_markers or lexer != "yaml":
+        return syntax
+
+    highlighted = syntax.highlight(code)
+    characters = list(highlighted.plain)
+    marker_ranges = []
+    offset = 0
+    for line in highlighted.plain.splitlines(keepends=True):
+        indent = len(line) - len(line.lstrip(" "))
+        if indent:
+            characters[offset : offset + indent] = CDOT * indent
+            marker_ranges.append((offset, offset + indent))
+        offset += len(line)
+    marked = Text(
+        "".join(characters),
+        style=highlighted.style,
+        justify=highlighted.justify,
+        overflow=highlighted.overflow,
+        no_wrap=highlighted.no_wrap,
+        end=highlighted.end,
+        tab_size=highlighted.tab_size,
+        spans=highlighted.spans.copy(),
+    )
+    for start, end in marker_ranges:
+        marked.stylize("dim", start, end)
+    return marked
 
 
 def _manual_section(console: Console, title: str) -> None:
@@ -873,6 +900,7 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
     _manual_panel(console, title=cards["title"], body=cards["summary"])
     yaml_cards = dict(_manual_yaml_cards(cards["yaml"]))
     if "input" in yaml_cards:
+        console.print()
         _manual_section(console, "Input")
     if "input_observables" in cards:
         _manual_card(
@@ -881,7 +909,13 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
             body=_manual_code(cards["input_observables"], "python"),
         )
     if "input" in yaml_cards:
-        _manual_card(console, title="YAML card", body=_manual_code(yaml_cards["input"], "yaml"))
+        _manual_card(
+            console,
+            title="YAML card",
+            body=_manual_code(
+                yaml_cards["input"], "yaml", show_indent_markers=dim_markers
+            ),
+        )
     if "input_before" in cards:
         _manual_transition_card(
             console,
@@ -895,7 +929,13 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
     if "output" in yaml_cards:
         console.print()
         _manual_section(console, "Output")
-        _manual_card(console, title="YAML card", body=_manual_code(yaml_cards["output"], "yaml"))
+        _manual_card(
+            console,
+            title="YAML card",
+            body=_manual_code(
+                yaml_cards["output"], "yaml", show_indent_markers=dim_markers
+            ),
+        )
     for output_card in cards.get("output_cards", []):
         _manual_output_card(
             console,

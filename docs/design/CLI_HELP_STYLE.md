@@ -182,8 +182,7 @@ card sequence is:
      read by the output entries
    - `Notes`: output-specific constraints and guidance
 
-The Output section is preceded by one blank line when an Input section is
-present.
+Each Input / Output section heading is preceded by one blank line.
 
 The Text adapter is input-only, so it intentionally has no output card.
 xSLHA is output-only, so it intentionally has no input transition card. Each
@@ -191,6 +190,11 @@ card uses the same `terminal_width`, `dim` rounded border, left-aligned
 `bold magenta` title, and Panel padding as the help pages. YAML and file
 slices use Rich syntax rendering; the surrounding card geometry remains
 stable when syntax coloring is disabled for captured output.
+
+Interactive YAML cards replace leading indentation spaces with dim `·` markers
+of the same width. They make nesting visible without changing the actual YAML
+shape; non-interactive output retains ordinary spaces for machine-friendly
+capture and regression tests.
 
 Descriptions must stay short enough to preserve useful alignment on an 80
 column terminal. Rich folds a description if it exceeds the remaining width;
