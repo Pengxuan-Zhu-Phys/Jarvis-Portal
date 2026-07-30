@@ -34,7 +34,7 @@ def _default_registry_factory():
 
 
 _HELP_PRIMARY_COLUMN_WIDTH = 24
-_HELP_ALIAS_COLUMN_WIDTH = 8
+_HELP_ALIAS_COLUMN_WIDTH = 6
 
 
 def _help_panel(
