@@ -111,8 +111,14 @@ def test_cli_help(capsys):
     assert "jportal file" in captured.out
     assert "jportal man" in captured.out
     assert "╭─ Commands" in captured.out
+    assert "╭─ Input formats" in captured.out
+    assert "╭─ Output formats" in captured.out
     assert "╭─ Options" in captured.out
     assert "run a YAML file and print observables" in captured.out
+    assert "JSON" in captured.out
+    assert "structured JSON with nested entries" in captured.out
+    assert "Text" in captured.out
+    assert "placeholder-based plain-text input files" in captured.out
     assert "--help" in captured.out
     assert "json" not in captured.out
 
@@ -124,6 +130,20 @@ def test_cli_help_panels_have_one_fixed_width_and_aligned_columns():
     assert len(widths) == 1
     assert "file" in rendered and "man" in rendered
     assert "  -h" in rendered and "  -v" in rendered
+
+
+def test_cli_help_lists_input_and_output_formats_by_direction(capsys):
+    assert main(["-h"]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    input_start = next(i for i, line in enumerate(lines) if "Input formats" in line)
+    output_start = next(i for i, line in enumerate(lines) if "Output formats" in line)
+    options_start = next(i for i, line in enumerate(lines) if "Options" in line)
+    input_section = "\n".join(lines[input_start:output_start])
+    output_section = "\n".join(lines[output_start:options_start])
+    assert "Text" in input_section
+    assert "Text" not in output_section
+    assert "Wolfram Language associations" in output_section
 
 
 def test_cli_man_help(capsys):

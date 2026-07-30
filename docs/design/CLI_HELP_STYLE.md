@@ -124,17 +124,30 @@ ambiguous names such as `target` or `topic`.
 
 ## Content layout
 
-Root help has three panels in this order:
+Root help has five panels in this order:
 
 1. `Jarvis-Portal` / `Usage`
 2. `Commands`: `file`, `man`
-3. `Options`: `--help`/`-h`, `--version`/`-v`
+3. `Input formats`: supported input formats and one-line descriptions
+4. `Output formats`: supported output formats and one-line descriptions
+5. `Options`: `--help`/`-h`, `--version`/`-v`
 
 `jportal man -h` has three panels in this order:
 
 1. `Manual command` / `Usage`
 2. `Arguments`: `FORMAT`
 3. `Options`: `--help`/`-h`
+
+### Format panels
+
+The Input formats and Output formats panels are separate two-column views.
+The first column uses the same fixed 24-cell primary column as Commands and
+the second column uses the same remaining-width description column; the alias
+column is intentionally blank for these rows. Format names and direction
+membership come from the active registry, so standalone `jportal` shows the
+V1 surface while `Jarvis2 portal` shows the V2 surface. Descriptions are
+short CLI-owned labels keyed by format name; an installed unknown entry-point
+format falls back to `registered Jarvis-Portal IO format`.
 
 Descriptions must stay short enough to preserve useful alignment on an 80
 column terminal. Rich folds a description if it exceeds the remaining width;

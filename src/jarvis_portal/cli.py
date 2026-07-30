@@ -35,6 +35,16 @@ def _default_registry_factory():
 
 _HELP_PRIMARY_COLUMN_WIDTH = 24
 _HELP_ALIAS_COLUMN_WIDTH = 6
+_FORMAT_DESCRIPTIONS = {
+    "csv": "comma-separated tabular data",
+    "dat": "whitespace-separated tabular data",
+    "json": "structured JSON with nested entries",
+    "text": "placeholder-based plain-text input files",
+    "tsv": "tab-separated tabular data",
+    "wolfram": "Wolfram Language associations",
+    "slha": "SLHA blocks and decay tables",
+    "xslha": "extended SLHA output via xslha",
+}
 
 
 def _help_panel(
@@ -65,7 +75,22 @@ def _help_panel(
     )
 
 
-def _render_help_page(*, prog: str, command: str | None = None) -> str:
+def _format_help_rows(registry: Any, direction: str) -> list[tuple[str, str, str]]:
+    rows = []
+    for name in registry.available_formats(direction):
+        description = _FORMAT_DESCRIPTIONS.get(
+            str(name).casefold(), "registered Jarvis-Portal IO format"
+        )
+        rows.append((str(name), "", description))
+    return rows
+
+
+def _render_help_page(
+    *,
+    prog: str,
+    command: str | None = None,
+    registry_factory: RegistryFactory | None = None,
+) -> str:
     """Render the CLI help using the fixed-column Rich layout shared by Jarvis CLIs."""
     buffer = StringIO()
     terminal_width = max(80, shutil.get_terminal_size().columns)
@@ -92,6 +117,9 @@ def _render_help_page(*, prog: str, command: str | None = None) -> str:
             ("--version", "-v", "print Jarvis-Portal version and exit"),
         ]
         heading = "Jarvis-Portal"
+        registry = (registry_factory or _default_registry_factory)()
+        input_rows = _format_help_rows(registry, "input")
+        output_rows = _format_help_rows(registry, "output")
 
     usage_text = Text("Usage:\n", style="yellow")
     usage_text.append(usage, style="bold yellow")
@@ -112,12 +140,19 @@ def _render_help_page(*, prog: str, command: str | None = None) -> str:
             primary_style="bold yellow" if command else "bold cyan",
         )
     )
+    if command is None:
+        console.print(_help_panel("Input formats", input_rows, width=terminal_width))
+        console.print(_help_panel("Output formats", output_rows, width=terminal_width))
     console.print(_help_panel("Options", option_rows, width=terminal_width))
     return buffer.getvalue()
 
 
-def render_help(*, prog: str = "jportal") -> str:
-    return _render_help_page(prog=prog)
+def render_help(
+    *,
+    prog: str = "jportal",
+    registry_factory: RegistryFactory | None = None,
+) -> str:
+    return _render_help_page(prog=prog, registry_factory=registry_factory)
 
 
 def render_man_help(*, prog: str = "jportal") -> str:
@@ -651,7 +686,7 @@ def main(
     label = str(prog or "jportal")
 
     if args in (["-h"], ["--help"]):
-        print(render_help(prog=label))
+        print(render_help(prog=label, registry_factory=factory))
         return 0
 
     if args in (["-v"], ["--version"]):
