@@ -96,6 +96,17 @@ def test_dumps_roundtrips_nested_payload():
     assert "*^-6" in wolframdict.dumps(payload, indent=2)
 
 
+def test_float_output_uses_shortest_round_trip_representation():
+    rendered = wolframdict.dumps({"a": 0.1, "b": 0.0001, "c": 1.1}, indent=2)
+
+    assert "0.1" in rendered
+    assert "0.0001" in rendered
+    assert "1.1" in rendered
+    assert "0.10000000000000001" not in rendered
+    assert "1.00000000000000005*^-4" not in rendered
+    assert "1.1000000000000001" not in rendered
+
+
 @pytest.mark.parametrize(
     "value",
     [

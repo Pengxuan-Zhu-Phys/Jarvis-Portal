@@ -316,18 +316,10 @@ def _format_string(value: str) -> str:
 def _format_float(value: float) -> str:
     if not math.isfinite(value):
         raise ValueError("Non-finite floats are not Wolfram serializable.")
-    if value == 0:
-        return "0.0"
-    magnitude = abs(value)
-    if magnitude < 0.001 or magnitude > 1_000_000:
-        return _format_scientific_number(value)
-    text = format(value, ".17g")
+    text = repr(value)
+    if "e" in text or "E" in text:
+        mantissa, exponent = text.lower().split("e", maxsplit=1)
+        return f"{mantissa}*^{int(exponent)}"
     if "." not in text:
         return f"{text}.0"
     return text
-
-
-def _format_scientific_number(value: float) -> str:
-    mantissa, exponent = format(value, ".17e").split("e", maxsplit=1)
-    mantissa = mantissa.rstrip("0").rstrip(".")
-    return f"{mantissa}*^{int(exponent)}"

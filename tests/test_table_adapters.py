@@ -164,6 +164,28 @@ def test_dat_adapter_handles_comments_whitespace_and_headerless_columns(tmp_path
     assert result == {"chi2": 3.42, "best_mass": 125.1, "loglike": [-1.25, -0.87]}
 
 
+def test_dat_adapter_rejects_values_containing_whitespace(tmp_path):
+    adapter = create_default_registry().get("DAT", "input")
+
+    with pytest.raises(ValueError, match="must not contain whitespace"):
+        asyncio.run(
+            adapter.write_input(
+                IOContext(),
+                {
+                    "path": str(tmp_path / "input.dat"),
+                    "header": True,
+                    "actions": [
+                        {
+                            "type": "Dump",
+                            "variables": [{"name": "label", "column": "label"}],
+                        }
+                    ],
+                },
+                {"label": "two words"},
+            )
+        )
+
+
 @pytest.mark.parametrize("name", ["csv", "tsv", "dat"])
 def test_table_format_examples_run_through_cli_payload(tmp_path, name):
     source = Path(__file__).resolve().parents[1] / "examples" / "formats" / name

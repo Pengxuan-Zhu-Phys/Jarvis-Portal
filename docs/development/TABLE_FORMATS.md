@@ -112,6 +112,8 @@ Behavioral rules:
 
 - **Auto-unpack**: when `row` is omitted and the column has exactly 1 element, the scalar is returned directly instead of a length-1 list.
 - **Missing data**: if a variable cannot be read (column missing, row out of bounds, etc.), it is **omitted** from the returned observables dict entirely. Jarvis-HEP relies on key presence to decide whether all inputs are complete — a missing key triggers calculation abort. This is a hard constraint.
+- **DAT cells**: DAT is whitespace-delimited; input values containing whitespace are rejected
+  instead of being silently split across columns.
 
 ### Input vs Output `column` Semantics
 

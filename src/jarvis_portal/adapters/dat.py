@@ -244,7 +244,10 @@ def _to_cell(value: Any) -> str:
             value = value.item()
         except ValueError:
             pass
-    return str(value)
+    text = str(value)
+    if any(character.isspace() for character in text):
+        raise ValueError("DAT values must not contain whitespace.")
+    return text
 
 
 def _parse_cell(value: str) -> Any:
