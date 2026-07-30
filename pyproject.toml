@@ -27,6 +27,7 @@ dependencies = [
   "rich>=13.7",
   "PyYAML>=6.0",
   "pyslha>=3.2.5",
+  "six>=1.16",
   "xslha>=1.0.0",
 ]
 
