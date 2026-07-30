@@ -759,11 +759,21 @@ output:
 """,
             "input_title": "Input file slice · LesHouches.in.lowMSSM_HinoLLP",
             "input_before": (
+                "Block MINPAR                 # Input parameters\n"
+                "    3   >>>>>Tb<<<<<         # TanBeta\n"
+                "Block HMIXIN\n"
+                "     1     >>>>>Mu<<<<<      # Mu\n"
+                "   101     >>>>>BMu<<<<<     # BMu, tree-level MA ~= 1 TeV\n"
                 "Block MSOFTIN\n"
                 "     1     >>>>>M1<<<<<      # MassB\n"
                 "     2     >>>>>M2<<<<<      # MassWB"
             ),
             "input_after": (
+                "Block MINPAR                 # Input parameters\n"
+                "    3   7.00000000E+00         # TanBeta\n"
+                "Block HMIXIN\n"
+                "     1     1.00000000E+02      # Mu\n"
+                "   101     1.40000000E+05     # BMu, tree-level MA ~= 1 TeV\n"
                 "Block MSOFTIN\n"
                 "     1     -6.49810526E+02      # MassB\n"
                 "     2     2.00000000E+03      # MassWB"

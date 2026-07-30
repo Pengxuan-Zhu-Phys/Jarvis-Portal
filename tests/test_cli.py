@@ -219,6 +219,8 @@ def test_cli_man_slha_uses_the_standard_action_schema(capsys):
     assert "type: File" in captured.out
     assert "source: flexop" in captured.out
     assert "LesHouches.in.lowMSSM_HinoLLP" in captured.out
+    assert ">>>>>Tb<<<<<" in captured.out
+    assert "1.40000000E+05" in captured.out
     assert "entry: 1000022" in captured.out
     assert "operations:" not in captured.out
 
