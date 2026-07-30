@@ -65,14 +65,17 @@ Each dumped variable supports:
 
 Missing values without `expression` are written as `"MISSING_VALUE"`.
 
-**List indexes:** only non-negative indexes are allowed on write. `Channels.-1.BR` raises `ValueError`.
+**List indexes:** only non-negative indexes are allowed on write. Numeric path segments
+create Lists as needed (for example, `Channels.0.BR` creates `"Channels" -> {<|"BR"
+-> ...|>}`). `Channels.-1.BR` raises `ValueError`.
 
 ## Output Reads
 
 - `name`: observable key
 - `entry`: optional dotted path; numeric segments index lists when the current value is a list
-- missing paths / out-of-range / **negative** list indexes → `None`
-- missing or malformed files → empty document (logged via `IOContext.logger` when present); variables resolve to `None`
+- missing paths / out-of-range / **negative** list indexes are omitted from observables
+- missing or malformed files produce an empty observable dictionary (logged via
+  `IOContext.logger` when present)
 
 ## Python Usage
 

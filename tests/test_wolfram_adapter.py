@@ -15,7 +15,7 @@ class CapturingLogger:
 
 def test_wolfram_adapter_writes_nested_entries_and_reads_variables(tmp_path):
     path = tmp_path / "input.wl"
-    path.write_text('<|"existing" -> 1|>', encoding="utf-8")
+    path.write_text('<|"existing" -> 1, "nullable" -> Null|>', encoding="utf-8")
 
     adapter = create_default_registry().get("wolfram", "input")
     result = asyncio.run(
@@ -52,12 +52,13 @@ def test_wolfram_adapter_writes_nested_entries_and_reads_variables(tmp_path):
                     {"name": "alpha"},
                     {"name": "mass", "entry": "SMParameters.HiggsMass"},
                     {"name": "missing", "entry": "SMParameters.nope"},
+                    {"name": "nullable"},
                 ],
             },
         )
     )
 
-    assert result == {"alpha": 7, "mass": 125.25, "missing": None}
+    assert result == {"alpha": 7, "mass": 125.25, "nullable": None}
 
 
 def test_wolfram_adapter_accepts_jarvis_hep_dump_actions(tmp_path):
@@ -154,9 +155,31 @@ def test_wolfram_adapter_reads_output_variables_list_indexes_without_temp_copy(t
         "LinearEntropy": 0.6725,
         "BRSum": 1.0,
         "BR_bb": 0.57538677,
-        "negative": None,
-        "missing": None,
-        "non_index": None,
+    }
+
+
+def test_wolfram_adapter_creates_lists_for_numeric_entry_paths(tmp_path):
+    path = tmp_path / "input.wl"
+    adapter = create_default_registry().get("Wolfram", "input")
+
+    asyncio.run(
+        adapter.write_input(
+            IOContext(),
+            {
+                "path": str(path),
+                "actions": [
+                    {
+                        "type": "Dump",
+                        "variables": [{"name": "BR", "entry": "Channels.0.BR"}],
+                    }
+                ],
+            },
+            {"BR": 0.5},
+        )
+    )
+
+    assert wolframdict.loads(path.read_text(encoding="utf-8")) == {
+        "Channels": [{"BR": 0.5}]
     }
 
 
@@ -183,7 +206,7 @@ def test_wolfram_adapter_rejects_negative_list_index_on_write(tmp_path):
         )
 
 
-def test_wolfram_adapter_missing_file_returns_none_and_logs_error(tmp_path):
+def test_wolfram_adapter_missing_file_omits_variables_and_logs_error(tmp_path):
     path = tmp_path / "missing.wl"
     logger = CapturingLogger()
 
@@ -199,11 +222,11 @@ def test_wolfram_adapter_missing_file_returns_none_and_logs_error(tmp_path):
         )
     )
 
-    assert result == {"z": None}
+    assert result == {}
     assert logger.errors == [f"File not found: {path}"]
 
 
-def test_wolfram_adapter_malformed_file_returns_none_and_logs_error(tmp_path):
+def test_wolfram_adapter_malformed_file_omits_variables_and_logs_error(tmp_path):
     path = tmp_path / "bad.wl"
     path.write_text("<|@", encoding="utf-8")
     logger = CapturingLogger()
@@ -220,7 +243,7 @@ def test_wolfram_adapter_malformed_file_returns_none_and_logs_error(tmp_path):
         )
     )
 
-    assert result == {"z": None}
+    assert result == {}
     assert logger.errors == [f"Error decoding Wolfram Association from file: {path}"]
 
 

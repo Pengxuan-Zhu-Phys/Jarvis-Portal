@@ -7,6 +7,8 @@ from typing import Any
 
 from jarvis_portal.context import IOContext
 
+_MISSING = object()
+
 
 class JsonAdapter:
     format_name = "JSON"
@@ -63,7 +65,9 @@ class JsonAdapter:
         for variable in spec.get("variables", []):
             name = variable["name"]
             entry = variable.get("entry")
-            observables[name] = _get_nested(payload, str(entry)) if entry else payload.get(name)
+            value = _get_nested(payload, str(entry)) if entry else payload.get(name, _MISSING)
+            if value is not _MISSING:
+                observables[name] = value
         # SAMPLE save/.temp is HEP FileOperation-owned (not Portal).
         return observables
 
@@ -147,7 +151,7 @@ def _get_nested(payload: dict[str, Any], entry: str) -> Any:
     current: Any = payload
     for part in [part for part in entry.split(".") if part]:
         if not isinstance(current, dict) or part not in current:
-            return None
+            return _MISSING
         current = current[part]
     return current
 

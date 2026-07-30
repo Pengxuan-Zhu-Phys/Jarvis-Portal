@@ -3,7 +3,7 @@ observables:
   TopMass: 172.5
 input:
   - name: hdecay_input
-    path: examples/formats/text/hdecay.in
+    path: "hdecay.in"
     type: Text
     actions:
       - type: Replace

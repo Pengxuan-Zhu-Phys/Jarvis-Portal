@@ -6,7 +6,7 @@ from jarvis_portal import IOContext, create_default_registry
 
 def test_json_adapter_writes_nested_entries_and_reads_variables(tmp_path):
     path = tmp_path / "input.json"
-    path.write_text(json.dumps({"existing": 1}), encoding="utf-8")
+    path.write_text(json.dumps({"existing": 1, "nullable": None}), encoding="utf-8")
 
     adapter = create_default_registry().get("json", "input")
     result = asyncio.run(
@@ -43,12 +43,29 @@ def test_json_adapter_writes_nested_entries_and_reads_variables(tmp_path):
                     {"name": "alpha"},
                     {"name": "cx", "entry": "test.config.x"},
                     {"name": "missing", "entry": "test.config.nope"},
+                    {"name": "nullable"},
                 ],
             },
         )
     )
 
-    assert result == {"alpha": 7, "cx": 3.14, "missing": None}
+    assert result == {"alpha": 7, "cx": 3.14, "nullable": None}
+
+
+def test_json_adapter_omits_unavailable_output_variables(tmp_path):
+    adapter = create_default_registry().get("JSON", "output")
+
+    result = asyncio.run(
+        adapter.read_output(
+            IOContext(),
+            {
+                "path": str(tmp_path / "missing.json"),
+                "variables": [{"name": "z"}],
+            },
+        )
+    )
+
+    assert result == {}
 
 
 def test_json_adapter_accepts_jarvis_hep_dump_actions(tmp_path):

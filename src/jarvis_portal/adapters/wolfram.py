@@ -7,6 +7,8 @@ from typing import Any
 from jarvis_portal import wolframdict
 from jarvis_portal.context import IOContext
 
+_MISSING = object()
+
 
 class WolframAdapter:
     format_name = "Wolfram"
@@ -63,7 +65,9 @@ class WolframAdapter:
         for variable in spec.get("variables", []):
             name = variable["name"]
             entry = variable.get("entry")
-            observables[name] = _get_nested(payload, str(entry)) if entry else payload.get(name)
+            value = _get_nested(payload, str(entry)) if entry else payload.get(name, _MISSING)
+            if value is not _MISSING:
+                observables[name] = value
         # SAMPLE save/.temp is HEP FileOperation-owned (not Portal).
         return observables
 
@@ -145,46 +149,50 @@ def _set_nested(payload: dict[str, Any], entry: str, value: Any) -> None:
     if not parts:
         raise ValueError("Wolfram entry path must not be empty.")
     current: Any = payload
-    for part in parts[:-1]:
+    for position, part in enumerate(parts[:-1]):
+        next_part = parts[position + 1]
+        container: dict[str, Any] | list[Any] = (
+            [] if _is_non_negative_index(next_part) else {}
+        )
         if isinstance(current, list):
-            try:
-                index = int(part)
-            except ValueError as exc:
-                raise ValueError(
-                    f"Wolfram entry '{entry}' uses non-numeric list index '{part}'."
-                ) from exc
-            if index < 0:
-                raise ValueError(f"Wolfram entry '{entry}' uses negative list index '{part}'.")
-            try:
-                current = current[index]
-            except IndexError as exc:
-                raise ValueError(
-                    f"Wolfram entry '{entry}' uses out-of-range list index '{part}'."
-                ) from exc
+            index = _list_index(part, entry)
+            _extend_list(current, index)
+            if current[index] is None:
+                current[index] = container
+            current = current[index]
             continue
         if not isinstance(current, dict):
             raise ValueError(f"Wolfram entry '{entry}' crosses non-Association key '{part}'.")
-        next_value = current.setdefault(part, {})
+        next_value = current.setdefault(part, container)
         if not isinstance(next_value, (dict, list)):
             raise ValueError(f"Wolfram entry '{entry}' crosses scalar key '{part}'.")
         current = next_value
 
     last = parts[-1]
     if isinstance(current, list):
-        try:
-            index = int(last)
-        except ValueError as exc:
-            raise ValueError(f"Wolfram entry '{entry}' cannot set list index '{last}'.") from exc
-        if index < 0:
-            raise ValueError(f"Wolfram entry '{entry}' uses negative list index '{last}'.")
-        try:
-            current[index] = value
-        except IndexError as exc:
-            raise ValueError(f"Wolfram entry '{entry}' cannot set list index '{last}'.") from exc
+        index = _list_index(last, entry)
+        _extend_list(current, index)
+        current[index] = value
         return
     if not isinstance(current, dict):
         raise ValueError(f"Wolfram entry '{entry}' crosses non-Association target.")
     current[last] = value
+
+
+def _is_non_negative_index(value: str) -> bool:
+    return value.isdecimal()
+
+
+def _list_index(value: str, entry: str) -> int:
+    if not _is_non_negative_index(value):
+        if value.startswith("-"):
+            raise ValueError(f"Wolfram entry '{entry}' uses negative list index '{value}'.")
+        raise ValueError(f"Wolfram entry '{entry}' uses non-numeric list index '{value}'.")
+    return int(value)
+
+
+def _extend_list(values: list[Any], index: int) -> None:
+    values.extend([None] * (index + 1 - len(values)))
 
 
 def _get_nested(payload: dict[str, Any], entry: str) -> Any:
@@ -194,20 +202,20 @@ def _get_nested(payload: dict[str, Any], entry: str) -> Any:
             try:
                 index = int(part)
             except (ValueError, IndexError):
-                return None
+                return _MISSING
             if index < 0:
-                return None
+                return _MISSING
             try:
                 current = current[index]
             except IndexError:
-                return None
+                return _MISSING
             continue
         if isinstance(current, dict):
             if part not in current:
-                return None
+                return _MISSING
             current = current[part]
             continue
-        return None
+        return _MISSING
     return current
 
 

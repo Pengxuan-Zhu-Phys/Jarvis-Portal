@@ -153,7 +153,8 @@ observables = await adapter.read_output(
 )
 ```
 
-Missing nested entries return `None`.
+Unreadable variables (including missing paths and missing files) are omitted from the
+observable dictionary. An explicit JSON `null` value is preserved as `None`.
 
 ## Screen Output
 
