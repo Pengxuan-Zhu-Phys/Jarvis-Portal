@@ -511,15 +511,24 @@ def _manual_code(code: str, lexer: str) -> Syntax:
 
 
 def _manual_yaml_cards(yaml_text: str) -> list[tuple[str, str]]:
-    """Split a format spec into direction-specific YAML cards."""
+    """Split a format spec into observables, input, and output YAML cards."""
     lines = yaml_text.strip().splitlines()
+    observables_start = next(
+        (i for i, line in enumerate(lines) if line == "observables:"), None
+    )
     input_start = next((i for i, line in enumerate(lines) if line == "input:"), None)
     output_start = next((i for i, line in enumerate(lines) if line == "output:"), None)
     cards: list[tuple[str, str]] = []
+    if observables_start is not None:
+        observables_end = min(
+            start
+            for start in (input_start, output_start, len(lines))
+            if start is not None and start > observables_start
+        )
+        cards.append(("Observables card", "\n".join(lines[observables_start:observables_end])))
     if input_start is not None:
-        shared = lines[:input_start]
         input_end = output_start if output_start is not None else len(lines)
-        cards.append(("Input YAML card", "\n".join([*shared, *lines[input_start:input_end]])))
+        cards.append(("Input YAML card", "\n".join(lines[input_start:input_end])))
     if output_start is not None:
         cards.append(("Output YAML card", "\n".join(lines[output_start:])))
     return cards
