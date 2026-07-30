@@ -712,37 +712,82 @@ input:
         },
         "slha": {
             "title": "SLHA format manual",
-            "summary": "SLHA block input and spectrum/decay output through pyslha.",
-            "input_observables": "{'mH': 125.0, 'tanbeta': 10.0}",
+            "summary": "FlexibleSUSY lowMSSM input and SDECAY spectrum/decay pipeline.",
+            "input_observables": "{'M1': -649.810526}",
             "yaml": """
 input:
-  - name: card
-    path: input.slha
+  - name: flexip
+    path: "&J/calculators/flexiblesusy/@PackID/model_files/lowMSSM/LesHouches.in.lowMSSM_HinoLLP"
     type: SLHA
     actions:
       - type: Replace
         variables:
-          - { name: tanbeta, placeholder: "@TB@" }
-      - type: SLHA
-        variables:
-          - { name: mH, block: MASS, entry: 25 }
-output:
-  - name: spectrum
-    path: output.slha
+          - { name: M1, placeholder: ">>>>>M1<<<<<" }
+          - { name: M2, placeholder: ">>>>>M2<<<<<", expression: "2000" }
+          - { name: Mu, placeholder: ">>>>>Mu<<<<<", expression: "100" }
+          - { name: Tb, placeholder: ">>>>>Tb<<<<<", expression: "7" }
+          - { name: BMu, placeholder: ">>>>>BMu<<<<<", expression: "5.0E+05 * 14/(1 + 49)" }
+    save: true
+  - name: sdecayip
+    path: "&J/calculators/sdecay/@PackID/flexiblesusy_spectrum.in"
     type: SLHA
+    actions:
+      - type: File
+        source: flexop
+    save: false
+output:
+  - name: flexop
+    path: "&J/calculators/flexiblesusy/@PackID/model_files/lowMSSM/LesHouches.out.lowMSSM"
+    type: SLHA
+    save: true
     variables:
-      - { name: mH, block: MASS, entry: 25 }
+      - { name: mN1, block: MASS, entry: 1000022 }
+      - { name: mN2, block: MASS, entry: 1000023 }
+      - { name: mN3, block: MASS, entry: 1000025 }
+      - { name: mN4, block: MASS, entry: 1000035 }
+      - { name: mC1, block: MASS, entry: 1000024 }
+      - { name: mC2, block: MASS, entry: 1000037 }
+      - { name: mh1, block: MASS, entry: 25 }
+  - name: sdecay_output
+    path: "&J/calculators/sdecay/@PackID/susyhit_slha.out"
+    type: SLHA
+    save: true
+    variables:
+      - { name: WC1, block: DECAY, entry: 1000024 }
+      - { name: WN2, block: DECAY, entry: 1000023 }
+      - { name: BRN22N1a, block: DECAY, entry: [1000023, 1000022, 22] }
 """,
-            "input_title": "Input file slice · input.slha",
-            "input_before": "# TANBETA = @TB@\nBLOCK MASS\n  25   0.000000E+00   # h0",
-            "input_after": "# TANBETA = 1.00000000E+01\nBLOCK MASS\n  25   1.250000E+02   # h0",
-            "output_title": "Output file slice · output.slha",
-            "output_slice": "BLOCK MASS\n  25   1.250000E+02   # h0",
-            "observables": "{'mH': 125.0}",
+            "input_title": "Input file slice · LesHouches.in.lowMSSM_HinoLLP",
+            "input_before": (
+                "Block MSOFTIN\n"
+                "     1     >>>>>M1<<<<<      # MassB\n"
+                "     2     >>>>>M2<<<<<      # MassWB"
+            ),
+            "input_after": (
+                "Block MSOFTIN\n"
+                "     1     -6.49810526E+02      # MassB\n"
+                "     2     2.00000000E+03      # MassWB"
+            ),
+            "output_title": "Output file slice · LesHouches.out.lowMSSM",
+            "output_slice": (
+                "Block MASS\n"
+                "   1000024     1.03082310E+02   # Cha(1)\n"
+                "   1000037     2.07060693E+03   # Cha(2)\n"
+                "        25     1.11766676E+02   # hh(1)\n"
+                "   1000022     1.03502650E+02   # Chi(1)\n"
+                "   1000023    -1.03549311E+02   # Chi(2)\n"
+                "   1000025    -6.47181797E+02   # Chi(3)\n"
+                "   1000035     2.07043974E+03   # Chi(4)"
+            ),
+            "observables": (
+                "{'mN1': 103.50265, 'mN2': -103.549311, 'mN3': -647.181797,\n"
+                " 'mN4': 2070.43974, 'mC1': 103.08231, 'mC2': 2070.60693, "
+                "'mh1': 111.766676}"
+            ),
             "lexer": "text",
             "notes": [
-                "The SLHA action writes block entries from observables or an explicit value.",
-                "Replace runs before SLHA and can fill text placeholders in the card.",
+                "Example migrated from HinoLLP Grid_MSSM1D_FlexibleSUSY.yaml.",
+                "FlexibleSUSY replaces lowMSSM card placeholders; SDECAY copies flexop.",
                 "SLHA support is provided by the core pyslha dependency.",
             ],
         },

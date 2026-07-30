@@ -215,9 +215,11 @@ def test_cli_man_slha_uses_the_standard_action_schema(capsys):
 
     captured = capsys.readouterr()
     assert "actions:" in captured.out
-    assert "type: SLHA" in captured.out
     assert "type: Replace" in captured.out
-    assert "# - type: Replace" not in captured.out
+    assert "type: File" in captured.out
+    assert "source: flexop" in captured.out
+    assert "LesHouches.in.lowMSSM_HinoLLP" in captured.out
+    assert "entry: 1000022" in captured.out
     assert "operations:" not in captured.out
 
 
@@ -325,16 +327,16 @@ def test_manual_slha_example_uses_the_live_slha_action_schema():
     assert cards is not None
 
     input_spec = yaml.safe_load(cards["yaml"])["input"][0]
-    assert input_spec["actions"] == [
-        {
-            "type": "Replace",
-            "variables": [{"name": "tanbeta", "placeholder": "@TB@"}],
-        },
-        {
-            "type": "SLHA",
-            "variables": [{"name": "mH", "block": "MASS", "entry": 25}],
-        }
-    ]
+    assert input_spec["name"] == "flexip"
+    assert input_spec["actions"][0]["type"] == "Replace"
+    assert input_spec["actions"][0]["variables"][0] == {
+        "name": "M1",
+        "placeholder": ">>>>>M1<<<<<",
+    }
+    assert input_spec["actions"][0]["variables"][-1]["expression"] == "5.0E+05 * 14/(1 + 49)"
+
+    file_input = yaml.safe_load(cards["yaml"])["input"][1]
+    assert file_input["actions"] == [{"type": "File", "source": "flexop"}]
 
 
 def test_cli_rejects_non_mapping_yaml(tmp_path, capsys):
