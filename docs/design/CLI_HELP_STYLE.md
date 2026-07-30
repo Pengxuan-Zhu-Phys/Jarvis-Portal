@@ -175,8 +175,10 @@ card sequence is:
      **After execution**
 3. `Output` section (output-capable formats only):
    - `YAML card`: a directly usable output format-spec example
-   - `File slice · <path>`: a representative on-disk file slice and the
-     **Output observables** Python dictionary
+   - `File slice · <path>`: a representative on-disk file slice; formats with
+     multiple outputs render one card per file
+   - `Output observables`: one Python dictionary that combines every value
+     read by the output entries
 4. `Notes`: concise format constraints and dependency guidance
 
 The Text adapter is input-only, so it intentionally has no output card.

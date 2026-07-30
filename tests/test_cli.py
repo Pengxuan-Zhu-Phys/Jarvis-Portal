@@ -225,6 +225,7 @@ def test_cli_man_slha_uses_the_standard_action_schema(capsys):
     assert "File slice · LesHouches.out.lowMSSM" in captured.out
     assert "File slice · susyhit_slha.out" in captured.out
     assert "'BRN22N1a': 0.00539016778" in captured.out
+    assert captured.out.count("Output observables") == 1
     assert "operations:" not in captured.out
 
 

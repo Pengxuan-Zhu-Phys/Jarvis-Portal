@@ -555,7 +555,6 @@ def _manual_output_card(
     *,
     title: str,
     file_slice: str,
-    observables: str,
     lexer: str,
 ) -> None:
     _manual_card(
@@ -564,8 +563,6 @@ def _manual_output_card(
         body=Group(
             Text("File slice", style="bold yellow"),
             _manual_code(file_slice, lexer),
-            Text("Output observables", style="bold green"),
-            _manual_code(observables, "python"),
         ),
     )
 
@@ -791,11 +788,6 @@ output:
                         "   1000025    -6.47181797E+02   # Chi(3)\n"
                         "   1000035     2.07043974E+03   # Chi(4)"
                     ),
-                    "observables": (
-                        "{'mN1': 103.50265, 'mN2': -103.549311, "
-                        "'mN3': -647.181797,\n 'mN4': 2070.43974, "
-                        "'mC1': 103.08231, 'mC2': 2070.60693, 'mh1': 111.766676}"
-                    ),
                 },
                 {
                     "title": "File slice · susyhit_slha.out",
@@ -805,12 +797,14 @@ output:
                         "     5.39016778E-03    2     1000022        22"
                         "   # BR(~chi_20 -> ~chi_10 gam)"
                     ),
-                    "observables": (
-                        "{'WC1': 0.0, 'WN2': 2.78107992e-14, "
-                        "'BRN22N1a': 0.00539016778}"
-                    ),
                 },
             ],
+            "output_observables": (
+                "{'mN1': 103.50265, 'mN2': -103.549311, 'mN3': -647.181797,\n"
+                " 'mN4': 2070.43974, 'mC1': 103.08231, 'mC2': 2070.60693,\n"
+                " 'mh1': 111.766676, 'WC1': 0.0, 'WN2': 2.78107992e-14,\n"
+                " 'BRN22N1a': 0.00539016778}"
+            ),
             "lexer": "text",
             "notes": [
                 "Example migrated from HinoLLP Grid_MSSM1D_FlexibleSUSY.yaml.",
@@ -880,7 +874,6 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
             console,
             title=output_card["title"],
             file_slice=output_card["file_slice"],
-            observables=output_card["observables"],
             lexer=cards["lexer"],
         )
     if "output_slice" in cards:
@@ -888,8 +881,14 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
             console,
             title=cards["output_title"].replace("Output file", "File", 1),
             file_slice=cards["output_slice"],
-            observables=cards["observables"],
             lexer=cards["lexer"],
+        )
+    output_observables = cards.get("output_observables", cards.get("observables"))
+    if output_observables is not None:
+        _manual_card(
+            console,
+            title="Output observables",
+            body=_manual_code(output_observables, "python"),
         )
     _manual_card(
         console,
