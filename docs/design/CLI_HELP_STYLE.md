@@ -173,15 +173,17 @@ card sequence is:
      state any action-order or terminal-action behavior
    - `File slice · <path>`: the file state **Before execution** and
      **After execution**
+   - `Notes`: input-specific constraints and guidance
 3. `Output` section (output-capable formats only):
    - `YAML card`: a directly usable output format-spec example
    - `File slice · <path>`: a representative on-disk file slice; formats with
      multiple outputs render one card per file
    - `Output observables`: one Python dictionary that combines every value
      read by the output entries
-4. `Notes`: concise format constraints and dependency guidance, split into
-   `Input` and `Output` subsections when both directions are available. The
-   `Output` heading is preceded by one blank line.
+   - `Notes`: output-specific constraints and guidance
+
+The Output section is preceded by one blank line when an Input section is
+present.
 
 The Text adapter is input-only, so it intentionally has no output card.
 xSLHA is output-only, so it intentionally has no input transition card. Each

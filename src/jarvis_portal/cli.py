@@ -516,6 +516,11 @@ def _manual_section(console: Console, title: str) -> None:
     console.print(Rule(Text(title, style="bold magenta"), style="dim"))
 
 
+def _manual_notes_card(console: Console, notes: list[str]) -> None:
+    """Print notes within their input or output section."""
+    _manual_card(console, title="Notes", body=Text("\n".join(f"• {note}" for note in notes)))
+
+
 def _manual_yaml_cards(yaml_text: str) -> list[tuple[str, str]]:
     """Split a format spec into direction-specific YAML cards."""
     lines = yaml_text.strip().splitlines()
@@ -715,7 +720,9 @@ input:
         },
         "slha": {
             "title": "SLHA format manual",
-            "summary": "FlexibleSUSY lowMSSM input and SDECAY spectrum/decay pipeline.",
+            "summary": (
+                "Common exchange format for SUSY model inputs, spectra/couplings, and decay tables."
+            ),
             "input_observables": "{'M1': -649.810526}",
             "yaml": """
 input:
@@ -814,9 +821,17 @@ output:
             "lexer": "text",
             "input_notes": [
                 "Example migrated from HinoLLP Grid_MSSM1D_FlexibleSUSY.yaml.",
+                (
+                    "Input parameters are organized in named blocks such as MINPAR, HMIXIN, "
+                    "and MSOFTIN."
+                ),
                 "FlexibleSUSY replaces lowMSSM card placeholders; SDECAY copies flexop.",
             ],
             "output_notes": [
+                (
+                    "MASS blocks provide spectrum entries; DECAY tables provide widths and "
+                    "branching ratios."
+                ),
                 "MASS observables come from FlexibleSUSY; DECAY observables come from SDECAY.",
                 "SLHA support is provided by the core pyslha dependency.",
             ],
@@ -875,7 +890,10 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
             after=cards["input_after"],
             lexer=cards["lexer"],
         )
+    if cards.get("input_notes"):
+        _manual_notes_card(console, cards["input_notes"])
     if "output" in yaml_cards:
+        console.print()
         _manual_section(console, "Output")
         _manual_card(console, title="YAML card", body=_manual_code(yaml_cards["output"], "yaml"))
     for output_card in cards.get("output_cards", []):
@@ -899,23 +917,8 @@ def _render_manual_topic(*, topic: str, raw: str, dim_markers: bool) -> str:
             title="Output observables",
             body=_manual_code(output_observables, "python"),
         )
-    note_sections = []
-    if cards.get("input_notes"):
-        note_sections.extend(
-            [
-                Text("Input", style="bold yellow"),
-                Text("\n".join(f"• {note}" for note in cards["input_notes"])),
-            ]
-        )
     if cards.get("output_notes"):
-        if note_sections:
-            note_sections.append(Text("\nOutput", style="bold green"))
-        else:
-            note_sections.append(Text("Output", style="bold green"))
-        note_sections.append(
-            Text("\n".join(f"• {note}" for note in cards["output_notes"]))
-        )
-    _manual_card(console, title="Notes", body=Group(*note_sections))
+        _manual_notes_card(console, cards["output_notes"])
     return console.file.getvalue()
 
 
