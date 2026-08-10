@@ -29,7 +29,7 @@ RESET = "\033[0m"
 CDOT = "·"
 
 # Default product surface for the standalone ``jportal`` binary is V1.
-# Callers (e.g. ``Jarvis2 portal``) may inject a V2 factory instead.
+# Callers (e.g. ``Jarvis portal``) may inject a V2 factory instead.
 RegistryFactory = Any
 
 
@@ -653,7 +653,7 @@ def main(
     registry_factory: RegistryFactory | None = None,
     prog: str = "jportal",
 ) -> int:
-    """CLI entry used by ``jportal`` and by ``Jarvis2 portal`` (injected factory/prog)."""
+    """CLI entry used by ``jportal`` and by ``Jarvis portal`` (injected factory/prog)."""
     args = list(sys.argv[1:] if argv is None else argv)
     factory = registry_factory or _default_registry_factory
     label = str(prog or "jportal")

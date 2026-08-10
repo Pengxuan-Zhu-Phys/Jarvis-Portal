@@ -42,7 +42,7 @@ Adapters may:
 - create parent directories for files they write
 - return format-derived values from `read_output`
 - raise clear installation errors if a format library is missing at call time
-- accept format-specific fields in `spec`, such as `block`, `entry`, `encoding`, or `operations`
+- accept format-specific fields in `spec`, such as `block`, `entry`, `encoding`, or `actions`
 
 ## What Adapters May Not Do
 

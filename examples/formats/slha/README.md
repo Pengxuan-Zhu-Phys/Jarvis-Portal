@@ -19,9 +19,9 @@ Legacy install tags such as `Jarvis-HEP-Portal[slha]` remain as empty aliases fo
 
 Behavior:
 
-- `write_input` can replace placeholders, update SLHA block entries, or copy an upstream card (Jarvis-HEP-style `Replace` / `SLHA` / `File` actions and Portal `operations`).
-- The card is parsed with `pyslha` only for structured edits (`SLHA` actions and block/entry operations). A `Replace`-only or `File`-only write keeps the original text, so comments and layout survive and a template that still holds placeholders — which `pyslha` cannot parse — is written correctly.
-- `File` uses `source` as a runtime-value name holding an upstream file path, and is terminal: later actions are skipped. A missing source logs a warning and leaves the current content in place.
+- `write_input` can replace placeholders, update SLHA block entries, or copy an upstream card (Jarvis-HEP-style `Replace` / `SLHA` / `File` actions).
+- The card is parsed with `pyslha` only for structured edits (`type: SLHA` actions). A `Replace`-only or `File`-only write keeps the original text, so comments and layout survive and a template that still holds placeholders — which `pyslha` cannot parse — is written correctly.
+- `File` uses `source` as a runtime-value name holding an upstream file path and loads that card as the working content. Later `Replace` / `SLHA` actions (if any) edit that content; if `File` is alone, the card is written as-is. A missing source logs a warning and leaves the current content in place.
 - `read_output` can read block entries and decay widths/branching ratios.
 - Adapters only perform variable-level read/write; sample save/copy/archive stays in Jarvis-HEP.
 

@@ -32,7 +32,7 @@ class SLHAAdapter:
         content = path.read_text(encoding=encoding)
         observables: dict[str, Any] = {}
 
-        # V1-style actions (Replace / SLHA / File) and Portal operations.
+        # Actions: Replace / SLHA / File.
         # The card is parsed only for structured edits, so a text-only write keeps
         # the original layout and comments and works on input cards that pyslha
         # cannot parse yet (for example a template that still holds placeholders).
@@ -77,29 +77,9 @@ class SLHAAdapter:
                         f"SLHA input source file is not found: '{source_name}' -> {source_value}"
                     )
                     continue
+                # Load upstream card as the working content; later Replace/SLHA
+                # actions (if any) edit that content before the final write.
                 content = source.read_text(encoding=encoding)
-                # File replacement is terminal, matching Jarvis-HEP's SLHA File action.
-                break
-
-        document = None
-        for operation in spec.get("operations", []):
-            value = operation.get("value", data.get(operation.get("name")))
-            if operation.get("op") == "replace_text":
-                if document is not None:
-                    content = pyslha.writeSLHA(document, ignorenobr=True)
-                    document = None
-                content = content.replace(str(operation["placeholder"]), str(value))
-                continue
-            block = operation.get("block")
-            entry = operation.get("entry")
-            if block is None or entry is None:
-                continue
-            if document is None:
-                document = pyslha.readSLHA(content)
-            key = tuple(entry) if isinstance(entry, list) else entry
-            document.blocks[block][key] = value
-        if document is not None:
-            content = pyslha.writeSLHA(document, ignorenobr=True)
 
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding=encoding)

@@ -121,7 +121,7 @@ def test_slha_read_spheno_gm_decays():
     assert float(observables["h2_missing_mode"]) == pytest.approx(0.0)
 
 
-def test_slha_write_operations_on_spheno_gm(tmp_path: Path):
+def test_slha_write_slha_action_values_from_data_on_spheno_gm(tmp_path: Path):
     path = _copy_spheno(tmp_path)
     adapter = SLHAAdapter()
     context = IOContext()
@@ -131,10 +131,15 @@ def test_slha_write_operations_on_spheno_gm(tmp_path: Path):
             context,
             {
                 "path": str(path),
-                "operations": [
-                    {"name": "mh1in", "block": "MINPAR", "entry": 10, "value": 125.0},
-                    {"op": "set", "name": "sH", "block": "MINPAR", "entry": 14, "value": 0.3},
-                    {"name": "lam2", "block": "MINPAR", "entry": 2},  # value from data
+                "actions": [
+                    {
+                        "type": "SLHA",
+                        "variables": [
+                            {"name": "mh1in", "block": "MINPAR", "entry": 10, "value": 125.0},
+                            {"name": "sH", "block": "MINPAR", "entry": 14, "value": 0.3},
+                            {"name": "lam2", "block": "MINPAR", "entry": 2},  # value from data
+                        ],
+                    },
                 ],
             },
             {"lam2": 0.25},
@@ -244,46 +249,7 @@ def test_slha_write_replace_action_placeholder(tmp_path: Path):
     assert float(observables["mH"]) == pytest.approx(125.0)
 
 
-def test_slha_write_replace_text_operation(tmp_path: Path):
-    path = tmp_path / "card.slha"
-    path.write_text(MINIMAL_SLHA, encoding="utf-8")
-    adapter = SLHAAdapter()
-    context = IOContext()
-
-    async def _run():
-        await adapter.write_input(
-            context,
-            {
-                "path": str(path),
-                "operations": [
-                    {
-                        "op": "replace_text",
-                        "name": "tanbeta",
-                        "placeholder": "@TB@",
-                        "value": 12.5,
-                    },
-                    {"name": "m0", "block": "MINPAR", "entry": 1, "value": 500.0},
-                ],
-            },
-            {},
-        )
-        return await adapter.read_output(
-            context,
-            {
-                "path": str(path),
-                "variables": [
-                    {"name": "tanbeta", "block": "MINPAR", "entry": 3},
-                    {"name": "m0", "block": "MINPAR", "entry": 1},
-                ],
-            },
-        )
-
-    observables = asyncio.run(_run())
-    assert float(observables["tanbeta"]) == pytest.approx(12.5)
-    assert float(observables["m0"]) == pytest.approx(500.0)
-
-
-def test_slha_write_operations_value_from_data(tmp_path: Path):
+def test_slha_write_slha_action_value_from_data(tmp_path: Path):
     path = tmp_path / "card.slha"
     path.write_text(MINIMAL_SLHA.replace("   3   @TB@\n", ""), encoding="utf-8")
     adapter = SLHAAdapter()
@@ -294,8 +260,13 @@ def test_slha_write_operations_value_from_data(tmp_path: Path):
             context,
             {
                 "path": str(path),
-                "operations": [
-                    {"op": "set", "name": "mH", "block": "MASS", "entry": 25},
+                "actions": [
+                    {
+                        "type": "SLHA",
+                        "variables": [
+                            {"name": "mH", "block": "MASS", "entry": 25},
+                        ],
+                    },
                 ],
             },
             {"mH": 126.5},
@@ -370,6 +341,63 @@ def test_slha_file_action_copies_the_upstream_card(tmp_path: Path):
     )
 
     assert destination.read_text(encoding="utf-8") == SPHENO_GM.read_text(encoding="utf-8")
+
+
+def test_slha_file_then_replace_and_slha_actions(tmp_path: Path):
+    """File loads an upstream card; later Replace/SLHA still edit that content."""
+    source = tmp_path / "upstream.slha"
+    source.write_text(
+        "Block MINPAR\n"
+        "   1   0.1\n"
+        "   3   @TB@\n"
+        "Block MASS\n"
+        "   25  125.0\n",
+        encoding="utf-8",
+    )
+    destination = tmp_path / "input.slha"
+    destination.write_text(MINIMAL_SLHA, encoding="utf-8")
+    adapter = SLHAAdapter()
+    context = IOContext()
+
+    async def _run():
+        await adapter.write_input(
+            context,
+            {
+                "path": str(destination),
+                "actions": [
+                    {"type": "File", "source": "flexop"},
+                    {
+                        "type": "Replace",
+                        "variables": [
+                            {"name": "tanbeta", "placeholder": "@TB@", "value": 15.0},
+                        ],
+                    },
+                    {
+                        "type": "SLHA",
+                        "variables": [
+                            {"name": "m0", "block": "MINPAR", "entry": 1, "value": 800.0},
+                        ],
+                    },
+                ],
+            },
+            {"flexop": str(source)},
+        )
+        return await adapter.read_output(
+            context,
+            {
+                "path": str(destination),
+                "variables": [
+                    {"name": "tanbeta", "block": "MINPAR", "entry": 3},
+                    {"name": "m0", "block": "MINPAR", "entry": 1},
+                    {"name": "mH", "block": "MASS", "entry": 25},
+                ],
+            },
+        )
+
+    observables = asyncio.run(_run())
+    assert float(observables["tanbeta"]) == pytest.approx(15.0)
+    assert float(observables["m0"]) == pytest.approx(800.0)
+    assert float(observables["mH"]) == pytest.approx(125.0)
 
 
 def test_slha_file_action_without_a_source_warns_and_keeps_the_card(tmp_path: Path):
