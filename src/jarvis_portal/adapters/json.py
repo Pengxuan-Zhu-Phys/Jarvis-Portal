@@ -32,7 +32,7 @@ class JsonAdapter:
         data: dict[str, Any],
     ) -> dict[str, Any]:
         path = context.path(spec["path"])
-        payload = _read_json_document(path, context=context)
+        payload = _read_json_document(path, context=context, allow_missing=True)
         observables: dict[str, Any] = {}
 
         for operation in _iter_write_operations(
@@ -72,9 +72,18 @@ class JsonAdapter:
         return observables
 
 
-def _read_json_document(path: Path, *, context: IOContext | None = None) -> dict[str, Any]:
+def _read_json_document(
+    path: Path,
+    *,
+    context: IOContext | None = None,
+    allow_missing: bool = False,
+) -> dict[str, Any]:
     if not path.exists():
-        _log_error(context, f"File not found: {path}")
+        message = f"File not found: {path}"
+        if allow_missing:
+            _log_warning(context, message)
+        else:
+            _log_error(context, message)
         return {}
     text = path.read_text(encoding="utf-8")
     if not text.strip():
@@ -176,3 +185,9 @@ def _log_error(context: IOContext | None, message: str) -> None:
     logger = getattr(context, "logger", None)
     if logger is not None and hasattr(logger, "error"):
         logger.error(message)
+
+
+def _log_warning(context: IOContext | None, message: str) -> None:
+    logger = getattr(context, "logger", None)
+    if logger is not None and hasattr(logger, "warning"):
+        logger.warning(message)

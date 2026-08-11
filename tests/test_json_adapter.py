@@ -4,6 +4,18 @@ import json
 from jarvis_portal import IOContext, create_default_registry
 
 
+class CapturingLogger:
+    def __init__(self):
+        self.errors = []
+        self.warnings = []
+
+    def error(self, message):
+        self.errors.append(message)
+
+    def warning(self, message):
+        self.warnings.append(message)
+
+
 def test_json_adapter_writes_nested_entries_and_reads_variables(tmp_path):
     path = tmp_path / "input.json"
     path.write_text(json.dumps({"existing": 1, "nullable": None}), encoding="utf-8")
@@ -52,20 +64,76 @@ def test_json_adapter_writes_nested_entries_and_reads_variables(tmp_path):
     assert result == {"alpha": 7, "cx": 3.14, "nullable": None}
 
 
+def test_json_adapter_creates_missing_input_file_with_warning(tmp_path):
+    path = tmp_path / "input.json"
+    logger = CapturingLogger()
+    adapter = create_default_registry().get("JSON", "input")
+
+    result = asyncio.run(
+        adapter.write_input(
+            IOContext(logger=logger),
+            {
+                "path": str(path),
+                "actions": [
+                    {
+                        "type": "Dump",
+                        "variables": [
+                            {"name": "alpha"},
+                            {"name": "mass", "entry": "model.mass"},
+                        ],
+                    }
+                ],
+            },
+            {"alpha": 7, "mass": 125.25},
+        )
+    )
+
+    assert result == {}
+    assert path.is_file()
+    assert logger.warnings == [f"File not found: {path}"]
+    assert logger.errors == []
+    assert json.loads(path.read_text(encoding="utf-8")) == {
+        "alpha": 7,
+        "model": {"mass": 125.25},
+    }
+
+
 def test_json_adapter_omits_unavailable_output_variables(tmp_path):
     adapter = create_default_registry().get("JSON", "output")
+    path = tmp_path / "missing.json"
+    logger = CapturingLogger()
 
     result = asyncio.run(
         adapter.read_output(
-            IOContext(),
+            IOContext(logger=logger),
             {
-                "path": str(tmp_path / "missing.json"),
+                "path": str(path),
                 "variables": [{"name": "z"}],
             },
         )
     )
 
     assert result == {}
+    assert logger.warnings == []
+    assert logger.errors == [f"File not found: {path}"]
+
+
+def test_json_adapter_keeps_malformed_json_as_error(tmp_path):
+    path = tmp_path / "bad.json"
+    path.write_text("{invalid", encoding="utf-8")
+    logger = CapturingLogger()
+    adapter = create_default_registry().get("JSON", "output")
+
+    result = asyncio.run(
+        adapter.read_output(
+            IOContext(logger=logger),
+            {"path": str(path), "variables": [{"name": "z"}]},
+        )
+    )
+
+    assert result == {}
+    assert logger.warnings == []
+    assert logger.errors == [f"Error decoding JSON from file: {path}"]
 
 
 def test_json_adapter_accepts_jarvis_hep_dump_actions(tmp_path):
