@@ -4,8 +4,13 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 `jarvis_portal`, CLI `jportal`). Developer documentation lives in
 [Jarvis-Books `Docs/Jarvis-Portal/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md).
 
-## Unreleased
+## 1.5.3 — 2026-10-18
 
+- Exclude maintainer release helpers, local configuration, credentials, and
+  generated files from distribution archives.
+
+- `./jptrel X.Y.Z` now completes PyPI upload, local editable install, Git tag,
+  and GitHub release. `--dry` checks inputs without changing the checkout.
 - Documentation moved to Jarvis-Books; the repository keeps only `README.md`,
   `CHANGELOG.md` and the example READMEs under `examples/`. The source
   distribution no longer ships `docs/` or `CONTRIBUTING.md`.
