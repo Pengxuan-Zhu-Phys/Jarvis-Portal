@@ -4,6 +4,11 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 `jarvis_portal`, CLI `jportal`). Developer documentation lives in
 [Jarvis-Books `Docs/Jarvis-Portal/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md).
 
+## Unreleased
+
+- Print the official `Jarvis-HEP-Portal` distribution name with `-v` /
+  `--version`, including through `Jarvis portal`; support `--json` version output.
+
 ## 1.5.3 — 2026-10-18
 
 - Exclude maintainer release helpers, local configuration, credentials, and

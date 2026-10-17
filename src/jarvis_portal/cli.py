@@ -118,7 +118,7 @@ def _render_help_page(
         ]
         option_rows = [
             ("--help", "-h", "show this help message and exit"),
-            ("--version", "-v", "print Jarvis-Portal version and exit"),
+            ("--version", "-v", "print Jarvis-HEP-Portal version and exit"),
         ]
         heading = "Jarvis-Portal"
         registry = (registry_factory or _default_registry_factory)()
@@ -662,8 +662,12 @@ def main(
         print(render_help(prog=label, registry_factory=factory), end="")
         return 0
 
-    if args in (["-v"], ["--version"]):
-        print(f"Jarvis-Portal {__version__}")
+    if {"-v", "--version"}.intersection(args) and set(args) <= {"-v", "--version", "--json"}:
+        if "--json" in args:
+            print(json.dumps({"ok": True, "command": "version", "name": "Jarvis-HEP-Portal",
+                              "version": __version__}, indent=2))
+        else:
+            print(f"Jarvis-HEP-Portal {__version__}")
         return 0
 
     if not args:
