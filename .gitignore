@@ -24,3 +24,6 @@ env/
 .DS_Store
 .idea/
 .vscode/
+
+# Documentation lives in Jarvis-Books/Docs; a local docs/ is never committed.
+/docs/

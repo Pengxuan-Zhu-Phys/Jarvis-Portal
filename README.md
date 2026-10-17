@@ -106,18 +106,19 @@ JSON adapter calls return the observable dictionary itself. For JSON input, plai
 
 ## Documentation
 
-- [Docs index](docs/README.md)
-- [Development](docs/development/DEVELOPMENT.md)
-- [CLI](docs/development/CLI.md)
-- [Architecture](docs/design/ARCHITECTURE.md)
-- [Adapter authoring](docs/development/ADAPTER_AUTHORING.md)
-- [Format catalog](docs/development/FORMAT_CATALOG.md)
-- [JSON format usage](docs/development/JSON_FORMAT.md)
-- [Table formats usage (CSV/TSV/DAT)](docs/development/TABLE_FORMATS.md)
-- [Wolfram format usage](docs/development/WOLFRAM_FORMAT.md)
-- [Testing](docs/development/TESTING.md)
-- [Release](docs/release/RELEASE.md)
-- [Contributing](CONTRIBUTING.md)
+- [Docs index](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md)
+- [Changelog](CHANGELOG.md)
+- [Development](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/DEVELOPMENT.md)
+- [CLI](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/CLI.md)
+- [Architecture](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/design/ARCHITECTURE.md)
+- [Adapter authoring](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/ADAPTER_AUTHORING.md)
+- [Format catalog](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/FORMAT_CATALOG.md)
+- [JSON format usage](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/JSON_FORMAT.md)
+- [Table formats usage (CSV/TSV/DAT)](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/TABLE_FORMATS.md)
+- [Wolfram format usage](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/WOLFRAM_FORMAT.md)
+- [Testing](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/TESTING.md)
+- [Release](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/release/RELEASE.md)
+- [Contributing](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/CONTRIBUTING.md)
 
 ## Status
 
