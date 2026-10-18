@@ -1,28 +1,31 @@
 # Changelog
 
 Release history of the `Jarvis-HEP-Portal` distribution (import package
-`jarvis_portal`, CLI `jportal`). Developer documentation lives in
+`jarvis_portal`, CLI `jportal`). User guides and format reference are available in
 [Jarvis-Books `Docs/Jarvis-Portal/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md).
 
 ## Unreleased
 
-- Validate the completed DAT table before writing: reject empty cells and
-  incomplete rows, columns or headers without changing an existing file or
-  creating a new destination. Later Dump actions may fill earlier gaps;
-  no implicit zero or other placeholder is inserted. CSV/TSV behavior is unchanged.
-- Print the official `Jarvis-HEP-Portal` distribution name with `-v` /
-  `--version`, including through `Jarvis portal`; support `--json` version output.
+### Fixed
+
+- Reject DAT writes with empty cells or incomplete rows, columns or headers.
+  Validation checks the final table after all Dump actions, so later actions
+  may fill earlier gaps. Invalid writes preserve the existing file and do not
+  create a new destination. Missing values are not filled with zero.
+  CSV/TSV behavior is unchanged.
+
+### Changed
+
+- Display `Jarvis-HEP-Portal` with `-v` / `--version`, including through
+  `Jarvis portal`. Use `--json` for structured version output.
 
 ## 1.5.3 — 2026-10-18
 
-- Exclude maintainer release helpers, local configuration, credentials, and
-  generated files from distribution archives.
+### Documentation
 
-- `./jptrel X.Y.Z` now completes PyPI upload, local editable install, Git tag,
-  and GitHub release. `--dry` checks inputs without changing the checkout.
-- Documentation moved to Jarvis-Books; the repository keeps only `README.md`,
-  `CHANGELOG.md` and the example READMEs under `examples/`. The source
-  distribution no longer ships `docs/` or `CONTRIBUTING.md`.
+- Find the user guides and format reference in
+  [Jarvis-Books](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md).
+  Usage examples remain available under `examples/`.
 
 ## 1.5.2 — 2026-08-11
 
