@@ -6,6 +6,10 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 
 ## Unreleased
 
+- Validate the completed DAT table before writing: reject empty cells and
+  incomplete rows, columns or headers without changing an existing file or
+  creating a new destination. Later Dump actions may fill earlier gaps;
+  no implicit zero or other placeholder is inserted. CSV/TSV behavior is unchanged.
 - Print the official `Jarvis-HEP-Portal` distribution name with `-v` /
   `--version`, including through `Jarvis portal`; support `--json` version output.
 

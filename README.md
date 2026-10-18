@@ -22,7 +22,9 @@ Jarvis-Portal owns:
 
 - format adapter registration and lookup
 - JSON and Wolfram nested entry reads/writes
-- CSV, TSV, and DAT table reads/writes
+- CSV, TSV, and DAT table reads/writes. DAT requires a complete table after all
+  `Dump` actions: unfilled cells raise an error before writing, preserving the
+  existing file. No implicit zeros are inserted; later actions may fill gaps.
 - plain-text input placeholder replacement and upstream-file copying
 - future adapters for ROOT, HepMC, LHE, YODA, SPheno, MadGraph cards, and related HEP formats
 

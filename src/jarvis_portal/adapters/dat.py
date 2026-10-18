@@ -107,9 +107,20 @@ def _read_dat_table(
 
 
 def _render_dat_table(columns: list[str], rows: list[list[str]], *, header: bool) -> str:
-    width = len(columns) if columns else max((len(row) for row in rows), default=0)
+    # Validate the completed table, after all Dump actions and before touching
+    # the destination. Whitespace cannot encode an empty field or a blank row.
+    width = max([len(columns), *(len(row) for row in rows)])
+    for row_index, row in enumerate(rows):
+        for column_index in range(width):
+            if column_index >= len(row) or row[column_index] == "":
+                raise ValueError(
+                    f"DAT empty cell at row {row_index}, column {column_index} (zero-based); "
+                    "fill every cell before writing. Whitespace cannot preserve empty columns."
+                )
     lines: list[str] = []
     if header:
+        if any(column == "" for column in _padded(columns, width)):
+            raise ValueError("DAT header contains an empty column name; fill every column name.")
         lines.append(" ".join(_padded(columns, width)))
     lines.extend(" ".join(_padded(row, width)) for row in rows)
     return "\n".join(lines) + ("\n" if lines else "")

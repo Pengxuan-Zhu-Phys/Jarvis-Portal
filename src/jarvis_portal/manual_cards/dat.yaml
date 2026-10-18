@@ -34,6 +34,10 @@ output_slice: |
 observables: "{'chi2': 1.5, 'best_mass': 125.0}"
 input_notes:
   - Input variables name their destination column explicitly.
+  - All cells and header names must be nonempty after all Dump actions finish.
+  - Later actions may fill earlier gaps; remaining gaps raise an error before writing.
+  - Rejected writes preserve the existing file and do not create a new destination.
+  - Empty cells are never filled with implicit zeros or other placeholders.
 output_notes:
   - Output column defaults to the variable name when omitted.
   - Omitting row reads the whole column; missing rows are omitted.
