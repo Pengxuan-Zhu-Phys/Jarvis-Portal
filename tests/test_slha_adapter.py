@@ -400,6 +400,132 @@ def test_slha_file_then_replace_and_slha_actions(tmp_path: Path):
     assert float(observables["mH"]) == pytest.approx(125.0)
 
 
+def test_slha_write_block_can_follow_file_and_create_an_unindexed_scalar(tmp_path: Path):
+    source = tmp_path / "spectrum.slha"
+    spectrum = (
+        "BLOCK MASS\n  25  125.0\n"
+        "BLOCK HMIX Q= 2.0E+03\n  11  -2.0E-01\n"
+        "DECAY 25 4.1E-03\n  1.0 2 5 -5\n"
+    )
+    source.write_text(spectrum, encoding="utf-8")
+    destination = tmp_path / "sample" / "input.slha"
+    adapter = SLHAAdapter()
+    context = IOContext()
+    spec = {
+        "path": str(destination),
+        "actions": [
+            {"type": "File", "source": "spectrum"},
+            {"type": "WriteBlock", "block": "alpha", "variables": [{"name": "alphaH"}]},
+        ],
+    }
+    data = {"spectrum": str(source), "alphaH": -0.2}
+    assert not destination.exists()
+    asyncio.run(adapter.write_input(context, spec, data))
+    asyncio.run(adapter.write_input(context, spec, data))
+
+    assert source.read_text(encoding="utf-8") == spectrum
+    assert destination.read_text(encoding="utf-8") == spectrum + "BLOCK ALPHA\n  -2.00000000E-01\n"
+    observables = asyncio.run(
+        adapter.read_output(
+            context, {"path": str(destination), "variables": [{"name": "alphaH", "block": "ALPHA"}]}
+        )
+    )
+    assert observables["alphaH"] == pytest.approx(-0.2)
+
+
+@pytest.mark.parametrize(("extra", "scale"), [({}, "2.0E+03"), ({"scale": 500}, "5.00000000E+02")])
+def test_slha_write_block_replaces_matrix_preserves_adjacent_sections_and_follows_order(
+    tmp_path: Path, extra: dict, scale: str
+):
+    path = tmp_path / "input.slha"
+    preceding = "BLOCK MASS\n  25 125.0 # Higgs\n\n"
+    following = "# Width\nDECAY 25 4.1E-03\n  1.0 2 5 -5\n"
+    path.write_text(
+        preceding + "block STOPMIX Q=2.0E+03\n  1 1 1.0\n  2 2 1.0\n" + following,
+        encoding="utf-8",
+    )
+    context = IOContext(evaluate_expression=lambda expression, data: data[expression] * 2)
+    observables = asyncio.run(
+        SLHAAdapter().write_input(
+            context,
+            {
+                "path": str(path),
+                "actions": [
+                    {
+                        "type": "WriteBlock",
+                        "block": "stopmix",
+                        "variables": [{"entry": [1, 2], "value": 0.6}],
+                    },
+                    {
+                        "type": "WriteBlock",
+                        "block": "STOPMIX",
+                        "variables": [
+                            {"entry": [2, 1], "name": "z21", "expression": "angle"},
+                            {"entry": [2, 2], "value": 0.8},
+                        ],
+                        **extra,
+                    },
+                ],
+            },
+            {"angle": -0.3},
+        )
+    )
+    assert observables == {"z21": -0.6}
+    block = f"BLOCK STOPMIX Q= {scale}\n  2  1  -6.00000000E-01\n  2  2  8.00000000E-01\n"
+    assert path.read_text(encoding="utf-8") == preceding + block + following
+
+
+@pytest.mark.parametrize(
+    ("source", "variables", "diagnostic"),
+    [
+        ("BLOCK MIX\n  1 1.0\n", [{"name": "not_present", "entry": 1}], "finite numeric value"),
+        ("BLOCK MIX\n  1 1.0\n", [{"value": float("nan"), "entry": 1}], "finite numeric value"),
+        ("BLOCK MIX\n  1 1.0\n", [{"value": 1, "entry": True}], "integer"),
+        (
+            "BLOCK MIX\n  1 1.0\n",
+            [{"value": 1, "entry": 1}, {"value": 2, "entry": [1]}],
+            "duplicate entry",
+        ),
+        ("BLOCK MIX\n  1 1.0\n", [{"value": 1}, {"value": 2, "entry": 2}], "unindexed scalar"),
+        ("BLOCK MIX\n  1 1.0\nBLOCK mix Q=2\n  1 2.0\n", [{"value": 0, "entry": 1}], "ambiguous"),
+    ],
+)
+def test_slha_write_block_invalid_input_leaves_destination_unchanged(
+    tmp_path: Path, source: str, variables: list, diagnostic: str
+):
+    path = tmp_path / "input.slha"
+    path.write_text(source, encoding="utf-8")
+    with pytest.raises(ValueError, match=f"WriteBlock MIX: .*{diagnostic}"):
+        asyncio.run(
+            SLHAAdapter().write_input(
+                IOContext(),
+                {
+                    "path": str(path),
+                    "actions": [
+                        {"type": "WriteBlock", "block": "ALPHA", "variables": [{"value": 0.25}]},
+                        {"type": "WriteBlock", "block": "mix", "variables": variables},
+                    ],
+                },
+                {},
+            )
+        )
+    assert path.read_text(encoding="utf-8") == source
+
+
+def test_slha1_requires_an_explicit_mssm_model(tmp_path: Path):
+    path = tmp_path / "input.slha"
+    path.write_text(MINIMAL_SLHA, encoding="utf-8")
+    with pytest.raises(ValueError, match="ConvertToSLHA1 input action requires model: MSSM"):
+        asyncio.run(
+            SLHAAdapter().write_input(
+                IOContext(),
+                {"path": str(path), "actions": [{"type": "ConvertToSLHA1", "model": "NMSSM"}]},
+                {},
+            )
+        )
+    assert path.read_text(encoding="utf-8") == MINIMAL_SLHA
+
+
 def test_slha_file_action_without_a_source_warns_and_keeps_the_card(tmp_path: Path):
     path = tmp_path / "card.slha"
     path.write_text(MINIMAL_SLHA, encoding="utf-8")

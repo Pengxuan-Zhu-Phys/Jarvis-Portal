@@ -1,7 +1,7 @@
 title: SLHA format manual
 summary: Common exchange format for SUSY model inputs, spectra/couplings, and decay tables.
 lexer: text
-input_observables: "{'M1': -649.810526}"
+input_observables: "{'M1': -649.810526, 'alphaH': -0.1021}"
 yaml: |
   input:
     - name: flexip
@@ -15,6 +15,9 @@ yaml: |
             - { name: Mu, placeholder: ">>>>>Mu<<<<<", expression: "100" }
             - { name: Tb, placeholder: ">>>>>Tb<<<<<", expression: "7" }
             - { name: BMu, placeholder: ">>>>>BMu<<<<<", expression: "5.0E+05 * 14/(1 + 49)" }
+        - type: SLHA
+          variables:
+            - { name: Tb, block: MINPAR, entry: 3, value: 7 }
       save: true
     - name: sdecayip
       path: "&J/calculators/sdecay/@PackID/flexiblesusy_spectrum.in"
@@ -23,6 +26,21 @@ yaml: |
         - type: File
           source: flexop
       save: false
+    - name: spheno_relic_input
+      path: "@Sdir/spheno_relic_input.slha"
+      type: SLHA
+      actions:
+        - { type: File, source: spheno_spectrum }
+        - type: WriteBlock
+          block: ALPHA
+          variables:
+            - { name: alphaH }
+    - name: flexible_relic_input
+      path: "@Sdir/flexible_relic_input.slha"
+      type: SLHA
+      actions:
+        - { type: File, source: flexop }
+        - { type: ConvertToSLHA1, model: MSSM }
   output:
     - name: flexop
       path: "&J/calculators/flexiblesusy/@PackID/model_files/lowMSSM/LesHouches.out.lowMSSM"
@@ -87,7 +105,10 @@ output_observables: |
 input_notes:
   - Example migrated from HinoLLP Grid_MSSM1D_FlexibleSUSY.yaml.
   - Input parameters are organized in named blocks such as MINPAR, HMIXIN, and MSOFTIN.
-  - FlexibleSUSY replaces lowMSSM card placeholders; SDECAY copies flexop.
+  - Actions run in the order given. A leading File can load an upstream spectrum before the destination exists.
+  - SLHA updates entries in an existing block. Block creates or replaces a whole block.
+  - SPheno supplies spheno_spectrum and reads alphaH from HMIX[11] for the ALPHA block.
+  - SLHA1 with model MSSM converts a real, flavour-conserving spectrum for micrOMEGAs.
 output_notes:
   - MASS blocks provide spectrum entries; DECAY tables provide widths and branching ratios.
   - MASS observables come from FlexibleSUSY; DECAY observables come from SDECAY.

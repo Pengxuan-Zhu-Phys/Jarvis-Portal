@@ -6,6 +6,13 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 
 ## Unreleased
 
+### Added
+
+- Create or replace a named SLHA block with the `WriteBlock` input action. Use it
+  after `File` to prepare a new downstream input from an upstream spectrum.
+- Convert a real, flavour-conserving MSSM spectrum to SLHA1 with the
+  `ConvertToSLHA1` input action and `model: MSSM`.
+
 ### Fixed
 
 - Reject DAT writes with empty cells or incomplete rows, columns or headers.
