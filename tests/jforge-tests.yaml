@@ -1,0 +1,65 @@
+# Jarvis-Portal acceptance card for jforge test (Jarvis-Forge 1.2.0 or later).
+# Card format: Jarvis-Books Docs/Jarvis-Forge/CHECKER.md; acceptance rules:
+# Docs/Ecosystem/JARVIS_ACCEPTANCE.md.
+#
+#   jforge test run tests/jforge-tests.yaml                       # daily
+#   jforge test run tests/jforge-tests.yaml --profile acceptance
+#   jforge test status tests/jforge-tests.yaml
+#
+# Same order as CI: ruff check . first, then pytest. A lint failure blocks
+# unit.
+schema_version: 2
+kind: checker
+id: jarvis-portal
+project: ..
+profiles:
+  daily: [unit]
+  acceptance: [unit]
+  release: [unit, wheel-smoke]
+default_profile: daily
+coverage:
+  paths: [tests/test_*.py]
+groups:
+  # The ini pythonpath ["src"] puts the package on sys.path.
+  - id: unit
+    needs: [ruff]
+    match: [tests/test_*.py]
+    inputs:
+      - src/**/*.py
+      - src/**/*.yaml
+      - tests/**/*.py
+      - examples/**/*.csv
+      - examples/**/*.dat
+      - examples/**/*.in
+      - examples/**/*.json
+      - examples/**/*.md
+      - examples/**/*.slha
+      - examples/**/*.tsv
+      - examples/**/*.wl
+      - examples/**/*.xslha
+      - examples/**/*.yaml
+      - examples/**/SPheno.spc.*
+      - pyproject.toml
+    distributions: [Jarvis-HEP-Portal]
+    skip_allow: []
+    timeout_seconds: 3600
+checks:
+  # Uses the ruff on PATH in the selected environment, like CI.
+  - id: ruff
+    argv: [ruff, check, .]
+    inputs:
+      - src/**/*.py
+      - tests/**/*.py
+      - examples/**/*.py
+      - pyproject.toml
+  # Probes the installed Jarvis-HEP-Portal in the selected environment; an
+  # editable install fails by design. Run the release profile with
+  # --env <wheel env>.
+  - id: wheel-smoke
+    check:
+      package:
+        distribution: Jarvis-HEP-Portal
+        modules: [jarvis_portal]
+        commands:
+          - [jportal, --version]
+          - [jportal, -h]

@@ -23,8 +23,8 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 
 ### Changed
 
-- Display `Jarvis-HEP-Portal` with `-v` / `--version`, including through
-  `Jarvis portal`. Use `--json` for structured version output.
+- Display `Jarvis-HEP-Portal` with `-v`, `-V` or `--version`, including
+  through `Jarvis portal`. Use `--json` for structured version output.
 
 ## 1.5.3 — 2026-10-18
 
