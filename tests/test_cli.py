@@ -182,7 +182,10 @@ def test_cli_version(capsys):
     assert captured.out.strip() == f"Jarvis-HEP-Portal {__version__}"
 
 
-@pytest.mark.parametrize("tokens", [["-v", "--json"], ["-V", "--json"], ["--json", "-V"], ["--json", "--version"]])
+@pytest.mark.parametrize(
+    "tokens",
+    [["-v", "--json"], ["-V", "--json"], ["--json", "-V"], ["--json", "--version"]],
+)
 def test_cli_version_json(tokens, capsys):
     assert main(tokens) == 0
     assert json.loads(capsys.readouterr().out) == {

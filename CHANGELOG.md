@@ -8,23 +8,27 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 
 ### Added
 
-- Create or replace a named SLHA block with the `WriteBlock` input action. Use it
-  after `File` to prepare a new downstream input from an upstream spectrum.
-- Convert a real, flavour-conserving MSSM spectrum to SLHA1 with the
-  `ConvertToSLHA1` input action and `model: MSSM`.
-
-### Fixed
-
-- Reject DAT writes with empty cells or incomplete rows, columns or headers.
-  Validation checks the final table after all Dump actions, so later actions
-  may fill earlier gaps. Invalid writes preserve the existing file and do not
-  create a new destination. Missing values are not filled with zero.
-  CSV/TSV behavior is unchanged.
+- Use `WriteBlock` to create or replace a complete SLHA block with a scalar,
+  indexed entries, or matrix entries. Replacing a block preserves its existing
+  `Q` scale unless you supply `scale`.
+- Use `ConvertToSLHA1` with `model: MSSM` to convert a real, R-parity-, CP- and
+  flavour-conserving MSSM spectrum from SLHA2 to SLHA1. The conversion preserves
+  signed neutralino masses and writes the stop, sbottom and stau mixing matrices.
 
 ### Changed
 
-- Display `Jarvis-HEP-Portal` with `-v`, `-V` or `--version`, including
-  through `Jarvis portal`. Use `--json` for structured version output.
+- `jportal -v` and `jportal --version` now report the distribution name
+  `Jarvis-HEP-Portal`. Use the new `-V` alias for the same output or add
+  `--json` to read the name and version in a script.
+
+### Fixed
+
+- A leading SLHA `File` action can now load an upstream spectrum when the
+  destination does not exist. Subsequent actions edit that spectrum in order.
+- DAT writes now raise `ValueError` before creating or overwriting the file
+  if the final table has an empty cell or a missing column name in its header.
+  If your workflow builds a table across multiple `Dump` actions, fill every
+  gap by the last action. Supply an explicit zero wherever zero is intended.
 
 ## 1.5.3 — 2026-10-18
 

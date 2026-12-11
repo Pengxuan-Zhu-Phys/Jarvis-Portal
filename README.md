@@ -69,7 +69,10 @@ jportal -h
 jportal -v
 ```
 
-`jportal file` is the only supported business CLI shape. It prints the observable dictionary itself as JSON. Utility exceptions are `jportal man`, `jportal man <format>`, `-h/--help`, and `-v/--version`.
+`jportal file` prints the observable dictionary as JSON. Use `jportal man` or
+`jportal man <format>` for format documentation and `-h/--help` for command help.
+`-v`, `-V` and `--version` print the distribution name and version. Add
+`--json` to read the version in a script.
 
 Python:
 
@@ -134,8 +137,8 @@ Record changes in `CHANGELOG.md`, then run from this checkout (replace the
 example version with the intended release):
 
 ```bash
-./jptrel 1.5.3 --dry
-./jptrel 1.5.3
+./jptrel 1.5.4 --dry
+./jptrel 1.5.4
 ```
 
 `--dry` performs read-only source and release-note checks. The normal command

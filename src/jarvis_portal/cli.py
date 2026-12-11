@@ -662,7 +662,8 @@ def main(
         print(render_help(prog=label, registry_factory=factory), end="")
         return 0
 
-    if {"-v", "-V", "--version"}.intersection(args) and set(args) <= {"-v", "-V", "--version", "--json"}:
+    version_flags = {"-v", "-V", "--version"}
+    if version_flags.intersection(args) and set(args) <= version_flags | {"--json"}:
         if "--json" in args:
             print(json.dumps({"ok": True, "command": "version", "name": "Jarvis-HEP-Portal",
                               "version": __version__}, indent=2))
