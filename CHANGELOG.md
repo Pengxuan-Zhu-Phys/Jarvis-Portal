@@ -4,8 +4,7 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 `jarvis_portal`, CLI `jportal`). User guides and format reference are available in
 [Jarvis-Books `Docs/Jarvis-Portal/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md).
 
-## Unreleased
-
+## 1.5.4 — 2026-12-12
 ### Added
 
 - Use `WriteBlock` to create or replace a complete SLHA block with a scalar,
