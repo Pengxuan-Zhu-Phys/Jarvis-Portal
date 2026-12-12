@@ -6,6 +6,15 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 
 ## Unreleased
 
+- The `SLHA` input action accepts spectrum-generator input cards without a
+  `MASS` block and matches block names case-insensitively. Editing one entry
+  preserves other entries, comments, decays and running-parameter scales.
+  `WriteBlock` can replace one block on a scale grid when `scale` matches it uniquely.
+- `ConvertToSLHA1` preserves running spectrum blocks at distinct scales.
+  A rounded real sfermion rotation is accepted when both printed rows admit
+  one orthogonal matrix within their last decimal places. An explicit
+  non-MSSM particle-content switch is rejected.
+
 - `ConvertToSLHA1` now labels first- and second-generation sfermions by their
   dominant chirality even below 99% purity. It keeps both eigenstate masses.
   Their mixing angles are omitted in SLHA1.

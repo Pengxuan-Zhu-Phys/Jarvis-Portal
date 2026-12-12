@@ -166,7 +166,7 @@
     {
       "name": "SLHA",
       "fields": "variables list of dicts",
-      "description": "Structured edit: each dict needs block and entry; use value/name or expression."
+      "description": "Edit a unique existing block. Omit entry for a scalar. Blocks are case-insensitive and input cards can omit MASS."
     },
     {
       "name": "File",
@@ -176,7 +176,7 @@
     {
       "name": "WriteBlock",
       "fields": "block, variables, optional scale",
-      "description": "Create or replace one complete block. Omit entry for an unindexed scalar."
+      "description": "Create or replace one complete block. On a scale grid, scale must select one block. Omit entry for an unindexed scalar."
     },
     {
       "name": "ConvertToSLHA1",

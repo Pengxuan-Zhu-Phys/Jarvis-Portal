@@ -106,9 +106,9 @@ input_notes:
   - Example migrated from HinoLLP Grid_MSSM1D_FlexibleSUSY.yaml.
   - Input parameters are organized in named blocks such as MINPAR, HMIXIN, and MSOFTIN.
   - Actions run in the order given. A leading File can load an upstream spectrum before the destination exists.
-  - SLHA updates entries in an existing block. Block creates or replaces a whole block.
+  - SLHA edits one existing block, including on input cards without MASS. WriteBlock replaces a complete block. Use scale to select a unique occurrence on a scale grid.
   - SPheno supplies spheno_spectrum and reads alphaH from HMIX[11] for the ALPHA block.
-  - SLHA1 with model MSSM converts a real, flavour-conserving spectrum for micrOMEGAs.
+  - ConvertToSLHA1 with model MSSM converts a real, flavour-conserving spectrum for micrOMEGAs.
 output_notes:
   - MASS blocks provide spectrum entries; DECAY tables provide widths and branching ratios.
   - MASS observables come from FlexibleSUSY; DECAY observables come from SDECAY.

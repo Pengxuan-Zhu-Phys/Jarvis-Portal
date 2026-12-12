@@ -4,6 +4,7 @@ import math
 import re
 from typing import Any
 
+from jarvis_portal.adapters._slha_scale import block_scale, scale_number
 from jarvis_portal.context import IOContext
 from jarvis_portal.core.schema import BuiltinSchema
 
@@ -29,7 +30,6 @@ class SLHAAdapter(BuiltinSchema):
         spec: dict[str, Any],
         data: dict[str, Any],
     ) -> dict[str, Any]:
-        pyslha = _import_pyslha()
         path = context.path(spec["path"])
         encoding = spec.get("encoding", "utf-8")
         content: str | None = None
@@ -65,17 +65,27 @@ class SLHAAdapter(BuiltinSchema):
                     if placeholder is not None and value is not None:
                         content = content.replace(str(placeholder), f"{float(value):.8E}")
             elif action_type == "SLHA":
-                document = pyslha.readSLHA(content)
+                changes: dict[str, dict[tuple[int, ...], str]] = {}
                 for var in action.get("variables") or []:
                     if not isinstance(var, dict) or "block" not in var:
                         continue
+                    name = var["block"].strip().upper()
                     value = _write_value(var, context, data, observables)
                     entry = var.get("entry")
-                    key = tuple(entry) if isinstance(entry, list) else entry
-                    document.blocks[var["block"]][key] = (
-                        f"{float(value):.8E}" if value is not None else value
-                    )
-                content = pyslha.writeSLHA(document, ignorenobr=True)
+                    key = () if entry is None else (entry,)
+                    if isinstance(entry, list):
+                        key = tuple(entry)
+                    if any(type(index) is not int for index in key):
+                        raise ValueError(f"SLHA {name}: entry must contain integer indices")
+                    entries = changes.setdefault(name, {})
+                    entries[key] = _block_number(value, f"SLHA {name}", "value")
+                for name, entries in changes.items():
+                    span = _block_span(content, name, "SLHA")
+                    if span is None:
+                        raise KeyError(name)
+                    start, end = span
+                    block = _edit_entries(content[start:end], entries, name)
+                    content = content[:start] + block + content[end:]
             elif action_type == "WriteBlock":
                 content = _write_block(content, action, context, data, observables)
             elif action_type == "ConvertToSLHA1":
@@ -131,7 +141,61 @@ _SECTION_HEADER = re.compile(
     r"^[ \t]*(?:BLOCK[ \t]+(?P<block>[^ \t\r\n#]+)|DECAY(?:1L)?\b|XSECTION\b)",
     re.IGNORECASE | re.MULTILINE,
 )
-_BLOCK_SCALE = re.compile(r"\bQ\s*=\s*(\S+)", re.IGNORECASE)
+
+
+def _block_span(content: str, name: str, action: str, scale: Any = None) -> tuple[int, int] | None:
+    sections = list(_SECTION_HEADER.finditer(content))
+    matches = [i for i, m in enumerate(sections) if (m["block"] or "").upper() == name]
+    if len(matches) > 1:
+        if scale is not None:
+            requested = scale_number(scale)
+            matches = [
+                i
+                for i in matches
+                if (token := block_scale(content[sections[i].start() :].partition("\n")[0]))
+                and scale_number(token) == requested
+            ]
+        if len(matches) != 1:
+            raise ValueError(f"{action} {name}: ambiguous block name")
+    if not matches:
+        return None
+    i = matches[0]
+    start = sections[i].start()
+    end = sections[i + 1].start() if i + 1 < len(sections) else len(content)
+    lines = content[start:end].splitlines(keepends=True)
+    while len(lines) > 1 and not lines[-1].split("#", 1)[0].strip():
+        end -= len(lines.pop())
+    return start, end
+
+
+def _edit_entries(block: str, changes: dict[tuple[int, ...], str], name: str) -> str:
+    lines = block.splitlines(keepends=True)
+    seen = set()
+    for i in range(1, len(lines)):
+        fields = list(re.finditer(r"\S+", lines[i].partition("#")[0]))
+        if not fields:
+            continue
+        # Leading integer tokens are indices. A value can span several tokens
+        # (e.g. a generator name in SPINFO); always leave one token for it.
+        indices = []
+        for field in fields[:-1]:
+            try:
+                indices.append(int(field[0]))
+            except ValueError:
+                break
+        key = tuple(indices)
+        if key in changes:
+            if key in seen:
+                raise ValueError(f"SLHA {name}: duplicate entry {key}")
+            seen.add(key)
+            start, end = fields[len(key)].start(), fields[-1].end()
+            lines[i] = lines[i][:start] + changes[key] + lines[i][end:]
+    for key, value in changes.items():
+        if key not in seen:
+            if not lines[-1].endswith("\n"):
+                lines.append("\n")
+            lines.append("  " + "  ".join((*map(str, key), value)) + "\n")
+    return "".join(lines)
 
 
 def _write_block(
@@ -145,24 +209,13 @@ def _write_block(
     if not isinstance(raw_name, str) or not _BLOCK_NAME.fullmatch(raw_name.strip()):
         raise ValueError("WriteBlock action requires a valid block name")
     name = raw_name.strip().upper()
-    # Slice the original text to preserve untouched sections and detect repeated blocks.
-    sections = list(_SECTION_HEADER.finditer(content))
-    matches = [
-        index for index, section in enumerate(sections)
-        if (section["block"] or "").upper() == name
-    ]
-    if len(matches) > 1:
-        raise ValueError(f"WriteBlock {name}: ambiguous block name")
-    match = matches[0] if matches else None
-
-    scale = ""
+    span = _block_span(content, name, "WriteBlock", action.get("scale"))
+    existing_scale = block_scale(content[span[0] :].partition("\n")[0]) if span else None
+    scale = f" Q= {existing_scale}" if existing_scale else ""
     if "scale" in action:
-        scale = f" Q= {_block_number(action['scale'], name, 'scale')}"
-    elif match is not None:
-        header = content[sections[match].start():].partition("\n")[0].split("#", 1)[0]
-        existing_scale = _BLOCK_SCALE.search(header)
-        if existing_scale:
-            scale = f" Q= {existing_scale[1]}"
+        value = _block_number(action["scale"], f"WriteBlock {name}", "scale")
+        if not existing_scale or scale_number(action["scale"]) != scale_number(existing_scale):
+            scale = f" Q= {value}"
 
     variables = action.get("variables")
     if not isinstance(variables, (list, tuple)) or not variables:
@@ -189,20 +242,16 @@ def _write_block(
         entries.add(indices)
         value = _write_value(variable, context, data, observables)
         field = var_name or f"entry {entry!r}"
-        columns = [*(str(index) for index in indices), _block_number(value, name, field)]
+        number = _block_number(value, f"WriteBlock {name}", field)
+        columns = [*(str(index) for index in indices), number]
         lines.append(f"  {'  '.join(columns)}\n")
 
     block_text = "".join(lines)
-    if match is None:
+    if span is None:
         separator = "\n" if content and not content.endswith("\n") else ""
         return content + separator + block_text
 
-    start = sections[match].start()
-    end = sections[match + 1].start() if match + 1 < len(sections) else len(content)
-    old_lines = content[start:end].splitlines(keepends=True)
-    # Keep trailing separators and comments that may describe the next section.
-    while len(old_lines) > 1 and not old_lines[-1].split("#", 1)[0].strip():
-        end -= len(old_lines.pop())
+    start, end = span
     return content[:start] + block_text + content[end:]
 
 
@@ -210,9 +259,9 @@ def _block_number(value: Any, block: str, field: str) -> str:
     try:
         number = float(value)
     except (TypeError, ValueError, OverflowError):
-        raise ValueError(f"WriteBlock {block}: {field} requires a finite numeric value") from None
+        raise ValueError(f"{block}: {field} requires a finite numeric value") from None
     if not math.isfinite(number):
-        raise ValueError(f"WriteBlock {block}: {field} requires a finite numeric value")
+        raise ValueError(f"{block}: {field} requires a finite numeric value")
     return f"{number:.8E}"
 
 

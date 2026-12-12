@@ -586,3 +586,64 @@ def test_slha_read_missing_file_raises(tmp_path: Path):
                 },
             )
         )
+
+
+def test_slha_edit_input_only_card_keeps_other_scales_and_text(tmp_path):
+    path = tmp_path / "in.slha"
+    before = (
+        "Block GAUGE Q= 100\n  1 0.42\n"
+        "Block MinPar  # running input\n  +03   1.0D+01 # tan beta\n"
+        "Block GAUGE Q= 1000\n  1 0.45\n"
+    )
+    path.write_text(before)
+    registry = create_default_registry()
+    action = {"type": "SLHA", "variables": [{"block": "minpar", "entry": 3, "value": 15}]}
+    asyncio.run(
+        registry.get("SLHA", "input").write_input(
+            IOContext(), {"path": str(path), "actions": [action]}, {}
+        )
+    )
+    assert path.read_text() == before.replace("1.0D+01", "1.50000000E+01")
+
+
+@pytest.mark.parametrize("scale", [None, 1000, 2000])
+def test_write_block_on_scale_grid_requires_one_match(tmp_path, scale):
+    path = tmp_path / "in.slha"
+    before = "BLOCK GAUGE Q=100\n  1 .42\nblock gauge Q=1.00D+03\n  1 .45\n"
+    path.write_text(before)
+    action = {"type": "WriteBlock", "block": "GAUGE", "variables": [{"entry": 1, "value": 0.46}]}
+    if scale is not None:
+        action["scale"] = scale
+    write = create_default_registry().get("SLHA", "input").write_input
+    request = write(IOContext(), {"path": str(path), "actions": [action]}, {})
+    if scale == 1000:
+        asyncio.run(request)
+        assert path.read_text() == (
+            "BLOCK GAUGE Q=100\n  1 .42\nBLOCK GAUGE Q= 1.00D+03\n  1  4.60000000E-01\n"
+        )
+    else:
+        with pytest.raises(ValueError, match="ambiguous"):
+            asyncio.run(request)
+        assert path.read_text() == before
+
+
+def test_slha_edit_rejects_ambiguous_block_or_entry(tmp_path):
+    path = tmp_path / "card.slha"
+    for before in ("BLOCK X Q=10\n 1 0\nBLOCK X Q=20\n 1 3\n", "BLOCK X\n 1 2\n +01 3\n"):
+        path.write_text(before)
+        with pytest.raises(ValueError, match="ambiguous|duplicate"):
+            asyncio.run(
+                create_default_registry()
+                .get("SLHA", "input")
+                .write_input(
+                    IOContext(),
+                    {
+                        "path": str(path),
+                        "actions": [
+                            {"type": "SLHA", "variables": [{"block": "X", "entry": 1, "value": 9}]}
+                        ],
+                    },
+                    {},
+                )
+            )
+        assert path.read_text() == before
