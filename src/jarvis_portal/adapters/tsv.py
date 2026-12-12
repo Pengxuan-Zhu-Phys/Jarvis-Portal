@@ -7,9 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from jarvis_portal.context import IOContext
+from jarvis_portal.core.schema import BuiltinSchema
 
 
-class TsvAdapter:
+class TsvAdapter(BuiltinSchema):
     format_name = "TSV"
     direction = "both"
 

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/input/tsv.json",
+  "type": "object",
+  "x-jarvis-example": "name: input\npath: input.tsv\ntype: TSV\nheader: true\nactions:\n  - type: Dump\n    variables:\n      - name: mass\n        expression: \"x * 125\"\n        column: mass",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"description": "Logical name of this IO slot.", "type": "string", "minLength": 1},
+    "path": {
+      "description": "File path relative to the calculator execution directory.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {"const": "TSV", "description": "Portal file type name for this IO entry."},
+    "save": {"type": "boolean", "description": "Keep the file after the sample finishes when true."},
+    "header": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the first row is a header; default: true."
+    },
+    "columns": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "description": "Optional list used to seed column names when the file is missing or empty."
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {"const": "Dump"},
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string", "minLength": 1},
+                "column": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "string", "minLength": 1}]},
+                "row": {
+                  "anyOf": [
+                    {"type": "integer", "minimum": 0},
+                    {"type": "string", "pattern": "^\\s*\\+?[0-9]+\\s*$"}
+                  ]
+                },
+                "expression": {"type": ["number", "string"]}
+              },
+              "required": ["name", "column"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["type", "variables"],
+        "additionalProperties": false
+      },
+      "description": "Input-only action list. Supported action: Dump. Each variable requires name and column; expression is optional; row is optional and defaults to 0."
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "description": "Input writes TSV tabular data with Dump actions; output reads selected cells or columns.",
+  "x-jarvis-actions": [
+    {
+      "name": "Dump",
+      "fields": "variables list",
+      "description": "Each item: name and column required; row defaults to 0; expression optional."
+    }
+  ]
+}

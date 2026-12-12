@@ -7,9 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from jarvis_portal.context import IOContext
+from jarvis_portal.core.schema import BuiltinSchema
 
 
-class CsvAdapter:
+class CsvAdapter(BuiltinSchema):
     format_name = "CSV"
     direction = "both"
 

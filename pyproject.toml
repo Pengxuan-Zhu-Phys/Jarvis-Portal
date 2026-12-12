@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "Jarvis-HEP-Portal"
-version = "1.5.4"
+version = "1.5.5"
 description = "IO adapter registry and format backends for the Jarvis ecosystem"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -39,6 +39,7 @@ all = []
 dev = [
   "build>=1.2.0",
   "pytest>=8.0.0",
+  "jsonschema>=4.18",
   "ruff>=0.6.0",
   "twine>=5.0.0",
 ]
@@ -66,7 +67,7 @@ where = ["src"]
 include = ["jarvis_portal*"]
 
 [tool.setuptools.package-data]
-jarvis_portal = ["manual_cards/*.yaml"]
+jarvis_portal = ["manual_cards/*.yaml", "schemas/input/*.json", "schemas/output/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

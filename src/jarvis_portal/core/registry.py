@@ -70,6 +70,15 @@ class IORegistry:
             f"Available {wanted_direction} formats: {available_text}."
         )
 
+    def schema_for(self, format_name: str, direction: str) -> dict[str, Any] | None:
+        """Return the effective adapter's schema, or None for an adapter without one."""
+        direction = normalize_direction(direction)
+        if direction == "both":
+            raise ValueError("Select input or output for an IO schema.")
+        adapter = self.get(format_name, direction)
+        provider = getattr(adapter, "schema_for", None)
+        return provider(direction) if provider is not None else None
+
     def available_formats(self, direction: str | None = None) -> list[str]:
         if direction is None:
             names = {adapter.format_name for adapter in self._adapters.values()}

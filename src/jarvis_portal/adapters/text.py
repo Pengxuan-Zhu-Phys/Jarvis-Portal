@@ -5,9 +5,10 @@ from pathlib import Path
 from typing import Any
 
 from jarvis_portal.context import IOContext
+from jarvis_portal.core.schema import BuiltinSchema
 
 
-class TextAdapter:
+class TextAdapter(BuiltinSchema):
     """Plain-text input writer for placeholder and whole-file replacement."""
 
     format_name = "Text"

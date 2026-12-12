@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/output/wolfram.json",
+  "type": "object",
+  "x-jarvis-example": "name: output\npath: output.wl\ntype: Wolfram\nvariables:\n  - {name: BR_bb,   entry: Channels.0.BR}\n  - {name: mh1,     entry: Masses.0}\n  - {name: status,  entry: Status}\n  - {name: central, entry: Results.Central}\n  - {name: errors,  entry: Results.Errors}\n  - {name: points,  entry: Scan.0.Point}",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"description": "Logical name of this IO slot.", "type": "string", "minLength": 1},
+    "path": {
+      "description": "File path relative to the calculator execution directory.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {"const": "Wolfram", "description": "Portal file type name for this IO entry."},
+    "save": {"type": "boolean", "description": "Keep the file after the sample finishes when true."},
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"name": {"type": "string", "minLength": 1}, "entry": {"type": "string", "minLength": 1}},
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "description": "Output bindings: name is required; entry is an optional dotted Association path with numeric list indexes."
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "description": "Output reads selected values from a Wolfram Language Association; it does not run input actions."
+}

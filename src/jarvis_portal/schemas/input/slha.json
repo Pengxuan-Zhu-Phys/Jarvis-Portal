@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/input/slha.json",
+  "type": "object",
+  "x-jarvis-example": "name: input\npath: input.slha\ntype: SLHA\nactions:\n  - type: Replace\n    variables:\n      - {name: M1, placeholder: \">>>>>M1<<<<<\"}\n      - {name: M2, placeholder: \">>>>>M2<<<<<\", expression: \"2000\"}\n      - {name: Mu, placeholder: \">>>>>Mu<<<<<\", expression: \"100\"}\n      - {name: Tb, placeholder: \">>>>>Tb<<<<<\", expression: \"7\"}\n  - type: SLHA\n    variables:\n      - {name: tanbeta, block: MINPAR, entry: 3,     expression: \"7\"}\n      - {name: m0,      block: MINPAR, entry: 1,     value: 1000.0}\n      - {name: mix,     block: NMIX,   entry: [1, 1], value: 0.99}",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"description": "Logical name of this IO slot.", "type": "string", "minLength": 1},
+    "path": {
+      "description": "File path relative to the calculator execution directory.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {"const": "SLHA", "description": "Portal file type name for this IO entry."},
+    "save": {"type": "boolean", "description": "Keep the file after the sample finishes when true."},
+    "encoding": {
+      "type": "string",
+      "minLength": 1,
+      "default": "utf-8",
+      "description": "SLHA text encoding passed to the adapter; default: utf-8."
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^\\s*(?:Replace|SLHA|File|WriteBlock|ConvertToSLHA1)\\s*$",
+            "description": "Use Replace, SLHA, File, WriteBlock or ConvertToSLHA1."
+          }
+        },
+        "allOf": [
+          {
+            "if": {"required": ["type"], "properties": {"type": {"pattern": "^\\s*Replace\\s*$"}}},
+            "then": {
+              "type": "object",
+              "properties": {
+                "type": {},
+                "variables": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string", "minLength": 1},
+                      "value": {"$ref": "#/$defs/numericValue"},
+                      "expression": {"type": ["number", "string"]},
+                      "placeholder": {"type": "string", "minLength": 1}
+                    },
+                    "required": ["placeholder"],
+                    "additionalProperties": false,
+                    "anyOf": [{"required": ["name"]}, {"required": ["value"]}, {"required": ["expression"]}]
+                  }
+                }
+              },
+              "required": ["variables"],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {"required": ["type"], "properties": {"type": {"pattern": "^\\s*SLHA\\s*$"}}},
+            "then": {
+              "type": "object",
+              "properties": {
+                "type": {},
+                "variables": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string", "minLength": 1},
+                      "value": {"$ref": "#/$defs/numericValue"},
+                      "expression": {"type": ["number", "string"]},
+                      "block": {"type": "string", "minLength": 1},
+                      "entry": {"anyOf": [{"$ref": "#/$defs/indices"}, {"type": "null"}]}
+                    },
+                    "required": ["block"],
+                    "additionalProperties": false,
+                    "anyOf": [{"required": ["name"]}, {"required": ["value"]}, {"required": ["expression"]}]
+                  }
+                }
+              },
+              "required": ["variables"],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {"required": ["type"], "properties": {"type": {"pattern": "^\\s*File\\s*$"}}},
+            "then": {
+              "type": "object",
+              "properties": {"type": {}, "source": {"type": "string", "minLength": 1}},
+              "required": ["source"],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {"required": ["type"], "properties": {"type": {"pattern": "^\\s*WriteBlock\\s*$"}}},
+            "then": {
+              "type": "object",
+              "properties": {
+                "type": {},
+                "block": {"type": "string", "pattern": "^\\s*[A-Za-z0-9_]+\\s*$"},
+                "scale": {"$ref": "#/$defs/numericValue"},
+                "variables": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string", "minLength": 1},
+                      "value": {"$ref": "#/$defs/numericValue"},
+                      "expression": {"type": ["number", "string"]},
+                      "entry": {"anyOf": [{"$ref": "#/$defs/indices"}, {"type": "null"}]}
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "anyOf": [{"required": ["name"]}, {"required": ["value"]}, {"required": ["expression"]}]
+                  },
+                  "minItems": 1,
+                  "if": {"minItems": 2},
+                  "then": {
+                    "items": {"required": ["entry"], "properties": {"entry": {"$ref": "#/$defs/indices"}}}
+                  }
+                }
+              },
+              "required": ["block", "variables"],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {"required": ["type"], "properties": {"type": {"pattern": "^\\s*ConvertToSLHA1\\s*$"}}},
+            "then": {
+              "type": "object",
+              "properties": {
+                "type": {},
+                "model": {
+                  "type": "string",
+                  "pattern": "^\\s*[Mm][Ss][Ss][Mm]\\s*$",
+                  "description": "Set model to MSSM."
+                }
+              },
+              "required": ["model"],
+              "additionalProperties": false
+            }
+          }
+        ]
+      },
+      "description": "Ordered input actions. Each action uses the file content produced by the preceding action."
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "description": "Edit spectrum blocks, replace template values, load an upstream card, or convert a real MSSM spectrum to SLHA1.",
+  "x-jarvis-examples": [
+    "name: input\npath: input.slha\ntype: SLHA\nactions:\n  - type: Replace\n    variables:\n      - {name: M1, placeholder: \">>>>>M1<<<<<\"}\n      - {name: M2, placeholder: \">>>>>M2<<<<<\", expression: \"2000\"}\n      - {name: Mu, placeholder: \">>>>>Mu<<<<<\", expression: \"100\"}\n      - {name: Tb, placeholder: \">>>>>Tb<<<<<\", expression: \"7\"}\n  - type: SLHA\n    variables:\n      - {name: tanbeta, block: MINPAR, entry: 3,     expression: \"7\"}\n      - {name: m0,      block: MINPAR, entry: 1,     value: 1000.0}\n      - {name: mix,     block: NMIX,   entry: [1, 1], value: 0.99}",
+    "name: input\npath: input.slha\ntype: SLHA\nactions:\n  - type: File\n    source: flexop\nsave: false",
+    "name: relic_input\npath: relic.slha\ntype: SLHA\nactions:\n  - {type: File, source: spectrum}\n  - {type: WriteBlock, block: ALPHA, variables: [{name: alphaH}]}",
+    "name: relic_input\npath: relic.slha\ntype: SLHA\nactions:\n  - {type: File, source: spectrum}\n  - {type: ConvertToSLHA1, model: MSSM}"
+  ],
+  "x-jarvis-actions": [
+    {
+      "name": "Replace",
+      "fields": "variables list of dicts",
+      "description": "Template replacement: each dict needs placeholder; use value/name or expression; no full SLHA parse."
+    },
+    {
+      "name": "SLHA",
+      "fields": "variables list of dicts",
+      "description": "Structured edit: each dict needs block and entry; use value/name or expression."
+    },
+    {
+      "name": "File",
+      "fields": "source string",
+      "description": "Load the upstream spectrum and continue with later actions."
+    },
+    {
+      "name": "WriteBlock",
+      "fields": "block, variables, optional scale",
+      "description": "Create or replace one complete block. Omit entry for an unindexed scalar."
+    },
+    {
+      "name": "ConvertToSLHA1",
+      "fields": "model",
+      "description": "Convert a real, flavour-conserving MSSM spectrum to SLHA1. Set model to MSSM."
+    }
+  ],
+  "$defs": {
+    "numericValue": {
+      "anyOf": [
+        {"type": "number"},
+        {
+          "type": "string",
+          "pattern": "^\\s*[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\s*$"
+        }
+      ]
+    },
+    "indices": {"anyOf": [{"type": "integer"}, {"type": "array", "items": {"type": "integer"}, "minItems": 1}]}
+  }
+}

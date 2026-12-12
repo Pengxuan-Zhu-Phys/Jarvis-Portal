@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/output/dat.json",
+  "type": "object",
+  "x-jarvis-example": "name: output\npath: output.dat\ntype: DAT\nheader: true\nvariables:\n  - {name: chi2,       column: chi2,          row: 0}\n  - {name: best_mass,  column: mass,          row: 0}\n  - {name: samples,    column: samples}\n  - {name: likelihood, column: log_likelihood, row: 0}\n  - {name: point,      column: point}\n  - {name: weights,    column: weight}",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"description": "Logical name of this IO slot.", "type": "string", "minLength": 1},
+    "path": {
+      "description": "File path relative to the calculator execution directory.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {"const": "DAT", "description": "Portal file type name for this IO entry."},
+    "save": {"type": "boolean", "description": "Keep the file after the sample finishes when true."},
+    "header": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the first row is a header; default: true."
+    },
+    "columns": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "description": "Optional list used to name columns when the file is missing or empty."
+    },
+    "comment": {
+      "type": "string",
+      "default": "#",
+      "description": "Comment prefix ignored while reading; default: #."
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "column": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "string", "minLength": 1}]},
+          "row": {
+            "anyOf": [{"type": "integer", "minimum": 0}, {"type": "string", "pattern": "^\\s*\\+?[0-9]+\\s*$"}]
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "description": "Each binding requires name; column defaults to name, row is optional, and omitting row returns the whole column."
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "description": "Output reads DAT table cells or columns; it does not run input actions."
+}

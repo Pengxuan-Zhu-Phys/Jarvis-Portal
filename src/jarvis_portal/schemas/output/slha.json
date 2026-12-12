@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/output/slha.json",
+  "type": "object",
+  "x-jarvis-example": "name: output\npath: output.slha\ntype: SLHA\nvariables:\n  - {name: mh1,          block: MASS,  entry: 25}\n  - {name: width,        block: DECAY, entry: 1000024}\n  - {name: br,           block: DECAY, entry: [1000024, 23, 1000022]}\n  - {name: m_neutralino, block: MASS,  entry: 1000022}\n  - {name: m_chargino,   block: MASS,  entry: 1000024}\n  - {name: width2,       block: DECAY, entry: 1000024}\n  - {name: n11,          block: NMIX,   entry: [1, 1]}\n  - {name: n12,          block: NMIX,   entry: [1, 2]}\n  - {name: n22,          block: NMIX,   entry: [2, 2]}",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"description": "Logical name of this IO slot.", "type": "string", "minLength": 1},
+    "path": {
+      "description": "File path relative to the calculator execution directory.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {"const": "SLHA", "description": "Portal file type name for this IO entry."},
+    "save": {"type": "boolean", "description": "Keep the file after the sample finishes when true."},
+    "encoding": {
+      "type": "string",
+      "minLength": 1,
+      "default": "utf-8",
+      "description": "SLHA text encoding passed to the adapter; default: utf-8."
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "block": {"type": "string", "minLength": 1},
+          "entry": {
+            "anyOf": [
+              {
+                "anyOf": [{"type": "integer"}, {"type": "array", "items": {"type": "integer"}, "minItems": 1}]
+              },
+              {"type": "null"}
+            ]
+          }
+        },
+        "required": ["name", "block"],
+        "additionalProperties": false,
+        "if": {"properties": {"block": {"pattern": "^(?:[Dd][Ee][Cc][Aa][Yy])$"}}},
+        "then": {
+          "required": ["entry"],
+          "properties": {
+            "entry": {
+              "oneOf": [{"type": "integer"}, {"type": "array", "items": {"type": "integer"}, "minItems": 2}]
+            }
+          }
+        }
+      },
+      "description": "Bindings require name, block, and entry. DECAY entries use an integer parent id for width or a list [parent, daughters...] for branching ratio."
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "description": "Output reads selected SLHA block entries and DECAY widths/branching ratios; it does not run input actions."
+}

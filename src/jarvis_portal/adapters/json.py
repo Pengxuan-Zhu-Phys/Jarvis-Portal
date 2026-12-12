@@ -6,11 +6,12 @@ from pathlib import Path
 from typing import Any
 
 from jarvis_portal.context import IOContext
+from jarvis_portal.core.schema import BuiltinSchema
 
 _MISSING = object()
 
 
-class JsonAdapter:
+class JsonAdapter(BuiltinSchema):
     format_name = "JSON"
     direction = "both"
 

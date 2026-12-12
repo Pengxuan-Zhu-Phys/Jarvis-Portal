@@ -27,6 +27,7 @@ groups:
     inputs:
       - src/**/*.py
       - src/**/*.yaml
+      - src/**/*.json
       - tests/**/*.py
       - examples/**/*.csv
       - examples/**/*.dat

@@ -5,9 +5,10 @@ from pathlib import Path
 from typing import Any
 
 from jarvis_portal.context import IOContext
+from jarvis_portal.core.schema import BuiltinSchema
 
 
-class DatAdapter:
+class DatAdapter(BuiltinSchema):
     format_name = "DAT"
     direction = "both"
 

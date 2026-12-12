@@ -5,9 +5,10 @@ import re
 from typing import Any
 
 from jarvis_portal.context import IOContext
+from jarvis_portal.core.schema import BuiltinSchema
 
 
-class SLHAAdapter:
+class SLHAAdapter(BuiltinSchema):
     format_name = "SLHA"
     direction = "both"
 

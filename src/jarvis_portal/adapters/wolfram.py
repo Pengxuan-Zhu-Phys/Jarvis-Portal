@@ -6,11 +6,12 @@ from typing import Any
 
 from jarvis_portal import wolframdict
 from jarvis_portal.context import IOContext
+from jarvis_portal.core.schema import BuiltinSchema
 
 _MISSING = object()
 
 
-class WolframAdapter:
+class WolframAdapter(BuiltinSchema):
     format_name = "Wolfram"
     direction = "both"
 

@@ -40,6 +40,16 @@ def test_registry_lookup_is_case_insensitive():
 
     assert registry.get("dummy", "input") is adapter
     assert registry.get("DUMMY", "output") is adapter
+    assert registry.schema_for("Dummy", "input") is None
+
+    class InputOverride(DummyAdapter):
+        def schema_for(self, direction):
+            assert direction == "input"
+            return {"type": "object"}
+
+    registry.register("Dummy", InputOverride(), "input", override=True)
+    assert registry.schema_for("dummy", "input") == {"type": "object"}
+    assert registry.schema_for("dummy", "output") is None
 
 
 def test_duplicate_registration_requires_override():

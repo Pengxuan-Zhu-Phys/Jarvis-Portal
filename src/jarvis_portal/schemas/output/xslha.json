@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/output/xslha.json",
+  "type": "object",
+  "x-jarvis-example": "name: output\npath: spectrum.xslha\ntype: xSLHA\nvariables:\n  - {name: mH,         block: MASS,  entry: 25}\n  - {name: width,      block: DECAY, entry: 25}\n  - {name: neutralino, block: MASS,  entry: 1000022}\n  - {name: chargino,   block: MASS,  entry: 1000024}\n  - {name: higgs,      block: MASS,  entry: 25}",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"description": "Logical name of this IO slot.", "type": "string", "minLength": 1},
+    "path": {
+      "description": "File path relative to the calculator execution directory.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {"const": "xSLHA", "description": "Portal file type name for this IO entry."},
+    "save": {"type": "boolean", "description": "Keep the file after the sample finishes when true."},
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "block": {"type": "string", "minLength": 1},
+          "entry": {
+            "anyOf": [{"type": "integer"}, {"type": "array", "items": {"type": "integer"}, "minItems": 1}]
+          }
+        },
+        "required": ["name", "block", "entry"],
+        "additionalProperties": false,
+        "if": {"properties": {"block": {"pattern": "^(?:[Dd][Ee][Cc][Aa][Yy]|[Dd][Ee][Cc][Aa][Yy]1[Ll])$"}}},
+        "then": {
+          "required": ["entry"],
+          "properties": {
+            "entry": {
+              "oneOf": [{"type": "integer"}, {"type": "array", "items": {"type": "integer"}, "minItems": 2}]
+            }
+          }
+        }
+      },
+      "description": "Bindings require name, block, and entry; DECAY/DECAY1L entries support widths or branching ratios."
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "description": "Output-only extended SLHA read-back; input writing and input actions are not supported."
+}

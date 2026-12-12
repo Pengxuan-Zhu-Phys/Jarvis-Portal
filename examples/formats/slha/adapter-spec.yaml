@@ -1,7 +1,8 @@
-# Jarvis-HEP IO YAML shape accepted by jportal.
+# Jarvis-HEP IO YAML shape accepted by Jarvis portal.
 # Values are already resolved by the caller.
 input:
-  - path: "input.slha"
+  - name: slha_input
+    path: "input.slha"
     type: SLHA
     actions:
       - type: Replace
@@ -21,7 +22,8 @@ input:
             value: 1200.0
 
 output:
-  - path: "output.slha"
+  - name: slha_output
+    path: "output.slha"
     type: SLHA
     variables:
       - name: mh

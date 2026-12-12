@@ -1,6 +1,7 @@
-# Jarvis-HEP IO YAML shape accepted by jportal.
+# Jarvis-HEP IO YAML shape accepted by Jarvis portal.
 output:
-  - path: "output.xslha"
+  - name: xslha_output
+    path: "output.xslha"
     type: xSLHA
     variables:
       - name: mh
