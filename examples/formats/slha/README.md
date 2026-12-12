@@ -25,7 +25,7 @@ Actions run in YAML order. Each action receives the file content produced by the
 - `Replace` substitutes numeric values for text placeholders. Using only `Replace` and `File` preserves the original layout and comments.
 - `SLHA` updates individual entries in an existing block.
 - `WriteBlock` writes a complete named block. It creates a missing block or replaces all entries of an existing block. The optional `scale` sets its `Q` qualifier. A replacement inherits the existing scale when `scale` is omitted.
-- `ConvertToSLHA1` with `model: MSSM` projects a real, flavour-conserving MSSM spectrum to SLHA1. It relabels the sfermion masses, writes the third-generation mixing blocks, and preserves signed neutralino masses. The projected file contains the spectrum blocks for micrOMEGAs.
+- `ConvertToSLHA1` with `model: MSSM` projects a real, flavour-conserving MSSM spectrum to SLHA1. For each of the first two generations it labels the state with the larger left-handed component (in magnitude) L and its partner R, retaining input order in a tie. The two masses are retained and their mixing angle is omitted. It writes the third-generation mixing blocks and preserves signed neutralino masses. The projected file contains the spectrum blocks for micrOMEGAs.
 
 ### SPheno input for micrOMEGAs
 

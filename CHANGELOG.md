@@ -4,6 +4,12 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 `jarvis_portal`, CLI `jportal`). User guides and format reference are available in
 [Jarvis-Books `Docs/Jarvis-Portal/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md).
 
+## Unreleased
+
+- `ConvertToSLHA1` now labels first- and second-generation sfermions by their
+  dominant chirality even below 99% purity. It keeps both eigenstate masses.
+  Their mixing angles are omitted in SLHA1.
+
 ## 1.5.5 — 2026-12-13
 - Query the installed adapter with `registry.schema_for(format_name, direction)` to get its calculator IO schema. All eight built-in formats supply rules and examples.
 

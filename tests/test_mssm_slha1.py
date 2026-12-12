@@ -17,7 +17,7 @@ def _matrix_block(name: str, rows: list[list[float]]) -> list[str]:
     ]
 
 
-def _spectrum() -> str:
+def _spectrum(second_generation: tuple[float, float] = (1.0, 0.0)) -> str:
     lines = [
         "Block SPINFO",
         "  1 test generator",
@@ -37,11 +37,12 @@ def _spectrum() -> str:
             for pdg, mass in zip(labels, (1300, 1500, 900, 1400, 1000, 800), strict=True)
         )
     lines.extend(("  1000012 610", "  1000014 620", "  1000016 630"))
+    left, right = second_generation
     mixing = [
-        [0, 1, 0, 0, 0, 0],
+        [0, left, 0, 0, right, 0],
         [0, 0, 0, 1, 0, 0],
         [0, 0, 0.6, 0, 0, 0.8],
-        [0, 0, 0, 0, 1, 0],
+        [0, -right, 0, 0, left, 0],
         [1, 0, 0, 0, 0, 0],
         [0, 0, -0.8, 0, 0, 0.6],
     ]
@@ -70,6 +71,23 @@ def test_mssm_projection_relabels_masses_and_preserves_signed_neutralino() -> No
     assert blocks["ALPHA"][None] == pytest.approx(-0.125)
     assert "USQMIX" not in blocks and "DECAY" not in projected
     assert project_mssm_slha1(projected) == projected
+
+
+@pytest.mark.parametrize(
+    ("components", "expected_lr_masses"),
+    [
+        ((-0.8, 0.6), (1300, 1400)),
+        ((0.6, -0.8), (1400, 1300)),
+        ((2**-0.5, 2**-0.5), (1300, 1400)),
+    ],
+)
+def test_light_generation_mass_labels_follow_left_component(
+    components: tuple[float, float], expected_lr_masses: tuple[int, int]
+) -> None:
+    projected = project_mssm_slha1(_spectrum(components))
+    masses = pyslha.readSLHA(projected).blocks["MASS"]
+    for pdg in (4, 3, 13):
+        assert (masses[1_000_000 + pdg], masses[2_000_000 + pdg]) == expected_lr_masses
 
 
 @pytest.mark.parametrize(

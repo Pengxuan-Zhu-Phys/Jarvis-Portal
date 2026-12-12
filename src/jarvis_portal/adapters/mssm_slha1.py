@@ -95,7 +95,9 @@ def _alpha_block(blocks: dict[str, list[str]]) -> list[str]:
 def project_mssm_slha1(text: str) -> str:
     """Write an SLHA1 MSSM spectrum using the input's physical mass eigenstates.
 
-    For the first two sfermion generations, SLHA1 uses L/R mass labels.
+    For the first two generations, label the state with the larger absolute
+    left component L and its partner R. Equal magnitudes retain SLHA2 row
+    order. The SLHA1 projection omits these generations' mixing angles.
     The third generation instead uses increasing mass and a 2-by-2 mixing
     matrix. The projection also reorders sneutrinos and keeps signed
     neutralino masses. The transformed file contains spectrum blocks.
@@ -147,10 +149,6 @@ def project_mssm_slha1(text: str) -> str:
         for generation, pair in enumerate(generations):
             if generation < 2:
                 left, right = sorted(pair, key=lambda i: -abs(rows[i][generation]))
-                if min(rows[left][generation] ** 2, rows[right][generation + 3] ** 2) < 0.99:
-                    raise ValueError(
-                        f"{source} generation {generation + 1} has substantial L/R mixing"
-                    )
             else:
                 left, right = sorted(pair, key=lambda i: mass[pdgs[i]])
                 mixing_blocks.append(f"Block {target}")
