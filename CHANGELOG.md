@@ -4,8 +4,7 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 `jarvis_portal`, CLI `jportal`). User guides and format reference are available in
 [Jarvis-Books `Docs/Jarvis-Portal/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md).
 
-## Unreleased
-
+## 1.5.5 — 2026-12-13
 - Query the installed adapter with `registry.schema_for(format_name, direction)` to get its calculator IO schema. All eight built-in formats supply rules and examples.
 
 ## 1.5.4 — 2026-12-12
