@@ -4,8 +4,7 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 `jarvis_portal`, CLI `jportal`). User guides and format reference are available in
 [Jarvis-Books `Docs/Jarvis-Portal/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md).
 
-## Unreleased
-
+## 1.5.6 — 2026-12-13
 - The `SLHA` input action accepts spectrum-generator input cards without a
   `MASS` block and matches block names case-insensitively. Editing one entry
   preserves other entries, comments, decays and running-parameter scales.
