@@ -26,4 +26,4 @@ Spec-level options:
 - `header: true` (default) — first row contains column names.
 - `header: false` — no header; use `columns: [...]` to assign names.
 
-See [Table Formats](../../../docs/development/TABLE_FORMATS.md) for the complete design.
+See [CSV, TSV and DAT](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#csv-tsv-and-dat) for all options.

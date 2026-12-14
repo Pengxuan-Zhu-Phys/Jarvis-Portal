@@ -30,4 +30,4 @@ Jarvis-HEP alignment:
 - Jarvis-Portal accepts the same JSON file-spec shape for adapter calls.
 - Jarvis-HEP remains responsible for expression evaluation during full workflow runs. Direct Portal calls that include `expression` must provide `IOContext.evaluate_expression`.
 
-See [JSON Format Usage](../../../docs/development/JSON_FORMAT.md) for the complete usage contract.
+See [JSON](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#json) for all options.

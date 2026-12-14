@@ -30,4 +30,4 @@ Spec-level options:
 - `header: true` — first data row contains column names.
 - `comment: "#"` (default) — prefix for comment lines to skip.
 
-See [Table Formats](../../../docs/development/TABLE_FORMATS.md) for the complete design.
+See [CSV, TSV and DAT](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#csv-tsv-and-dat) for all options.

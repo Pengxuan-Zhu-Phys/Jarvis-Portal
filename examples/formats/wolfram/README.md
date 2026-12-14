@@ -30,4 +30,4 @@ Jarvis-HEP alignment:
 - Jarvis-Portal accepts the same Wolfram file-spec shape for adapter calls.
 - Jarvis-HEP remains responsible for expression evaluation during full workflow runs. Direct Portal calls that include `expression` must provide `IOContext.evaluate_expression`.
 
-See [Wolfram Format Usage](../../../docs/development/WOLFRAM_FORMAT.md) for the complete design.
+See [Wolfram](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#wolfram) for all options.
