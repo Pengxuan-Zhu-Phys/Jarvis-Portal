@@ -122,28 +122,8 @@ JSON adapter calls return the observable dictionary itself. For JSON input, plai
 - [Table formats usage (CSV/TSV/DAT)](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/TABLE_FORMATS.md)
 - [Wolfram format usage](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/WOLFRAM_FORMAT.md)
 - [Testing](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/TESTING.md)
-- [Release](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/release/RELEASE.md)
 - [Contributing](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/CONTRIBUTING.md)
 
 ## Status
 
 This package is in alpha development. Runtime behavior should stay small and adapter-focused so Jarvis-HEP can remain the owner of workflow semantics.
-
-## Releasing
-
-`jptrel` is a maintainer-local script, excluded from Git and distribution archives.
-
-Record changes in `CHANGELOG.md`, then run from this checkout (replace the
-example version with the intended release):
-
-```bash
-./jptrel 1.5.4 --dry
-./jptrel 1.5.4
-```
-
-`--dry` performs read-only source and release-note checks. The normal command
-requires a clean Git checkout, builds and checks the wheel and sdist, uploads
-to PyPI, refreshes the local version with `python3 -m pip install -e .`, and
-verifies the installed version. Only then does it commit the version, push the
-`vX.Y.Z` tag, and create a GitHub release with changelog notes. Configure Twine
-and `gh` authentication before publishing.
