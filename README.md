@@ -111,18 +111,12 @@ JSON adapter calls return the observable dictionary itself. For JSON input, plai
 
 ## Documentation
 
-- [Docs index](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/README.md)
+- [File formats](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/), with a section for each format:
+  [JSON](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#json), [CSV, TSV and DAT](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#csv-tsv-and-dat),
+  [Wolfram](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#wolfram), [SLHA](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#slha),
+  [xSLHA](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#xslha) and [text](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/#text)
+- [Calculators](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/calculator/): use the files in a task card
 - [Changelog](CHANGELOG.md)
-- [Development](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/DEVELOPMENT.md)
-- [CLI](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/CLI.md)
-- [Architecture](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/design/ARCHITECTURE.md)
-- [Adapter authoring](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/ADAPTER_AUTHORING.md)
-- [Format catalog](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/FORMAT_CATALOG.md)
-- [JSON format usage](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/JSON_FORMAT.md)
-- [Table formats usage (CSV/TSV/DAT)](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/TABLE_FORMATS.md)
-- [Wolfram format usage](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/WOLFRAM_FORMAT.md)
-- [Testing](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/development/TESTING.md)
-- [Contributing](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Portal/CONTRIBUTING.md)
 
 ## Status
 
