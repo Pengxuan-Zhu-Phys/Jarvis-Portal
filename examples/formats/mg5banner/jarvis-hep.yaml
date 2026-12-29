@@ -1,0 +1,14 @@
+Calculators:
+  Modules:
+  - name: MG5BannerExample
+    execution:
+      path: '&J/calculators/mg5banner_example'
+      commands: []
+      input: []
+      output:
+      - name: result
+        path: banner.txt
+        type: MG5Banner
+        variables:
+        - name: xsec
+          entry: cross_section_pb

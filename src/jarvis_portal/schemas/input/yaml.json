@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/input/yaml.json",
+  "type": "object",
+  "x-jarvis-example": "name: template\ntype: YAML\npath: config.yaml\nactions:\n- type: Replace\n  mode: typed\n  variables:\n  - name: files\n    placeholder: '>>>FILES<<<'",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"type": "string", "minLength": 1},
+    "path": {"type": "string", "minLength": 1},
+    "type": {"const": "YAML"},
+    "save": {"type": "boolean"},
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type", "mode", "variables"],
+        "properties": {
+          "type": {"const": "Replace"},
+          "mode": {"const": "typed"},
+          "variables": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "placeholder"],
+              "properties": {
+                "name": {"type": "string", "minLength": 1},
+                "placeholder": {"type": "string", "minLength": 1},
+                "expression": {"type": ["number", "string"]},
+                "count": {"type": "integer", "minimum": 1, "default": 1}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "x-jarvis-actions": [
+    {
+      "name": "Replace",
+      "fields": "mode: typed, variables list",
+      "description": "Replace original placeholders once, preserving types. An explicit count requires that many matches."
+    }
+  ]
+}

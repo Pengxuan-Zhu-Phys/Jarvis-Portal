@@ -17,7 +17,22 @@ from jarvis_portal.core.registry import (
 
 # V2 product surface: base formats + HEP calculator formats.
 EXPOSED_FORMATS = frozenset(
-    {"json", "csv", "tsv", "dat", "wolfram", "text", "slha", "xslha"}
+    {
+        "json",
+        "csv",
+        "tsv",
+        "dat",
+        "wolfram",
+        "text",
+        "slha",
+        "xslha",
+        "yaml",
+        "mg5runcard",
+        "pythia8card",
+        "mg5banner",
+        "lhe",
+        "hepmc",
+    }
 )
 
 _DEFAULT_REGISTRY: IORegistry | None = None
@@ -38,7 +53,7 @@ def create_entry_point_registry(
     on_error: str = "warn",
     allowed_formats: Iterable[str] | None = EXPOSED_FORMATS,
 ) -> IORegistry:
-    """V2 entry-point registry factory (default allow-list includes SLHA/xSLHA)."""
+    """Build a registry using the V2 format allow-list by default."""
     registry = create_default_registry() if include_builtins else IORegistry()
     discover_entry_points(
         registry,

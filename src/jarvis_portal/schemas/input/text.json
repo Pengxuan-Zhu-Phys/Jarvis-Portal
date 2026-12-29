@@ -21,56 +21,91 @@
     },
     "actions": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["type"],
-        "properties": {
-          "type": {
-            "type": "string",
-            "pattern": "^\\s*(?:[Rr][Ee][Pp][Ll][Aa][Cc][Ee]|[Ff][Ii][Ll][Ee])\\s*$",
-            "description": "Supported actions: Replace, File"
-          }
-        },
-        "allOf": [
-          {
-            "if": {
-              "required": ["type"],
-              "properties": {"type": {"pattern": "^\\s*[Rr][Ee][Pp][Ll][Aa][Cc][Ee]\\s*$"}}
-            },
-            "then": {
-              "type": "object",
-              "properties": {
-                "type": {},
-                "variables": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {"type": "string", "minLength": 1},
-                      "expression": {"type": ["number", "string"]},
-                      "placeholder": {"type": "string", "minLength": 1}
-                    },
-                    "required": ["name", "placeholder"],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": ["variables"],
-              "additionalProperties": false
+      "if": {"contains": {"type": "object", "required": ["mode"]}},
+      "then": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["type", "mode", "variables"],
+          "properties": {
+            "type": {"const": "Replace"},
+            "mode": {"const": "typed"},
+            "variables": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["name", "placeholder"],
+                "properties": {
+                  "name": {"type": "string", "minLength": 1},
+                  "placeholder": {"type": "string", "minLength": 1},
+                  "expression": {"type": ["number", "string"]},
+                  "count": {"type": "integer", "minimum": 1, "default": 1}
+                },
+                "additionalProperties": false
+              }
             }
           },
-          {
-            "if": {"required": ["type"], "properties": {"type": {"pattern": "^\\s*[Ff][Ii][Ll][Ee]\\s*$"}}},
-            "then": {
-              "type": "object",
-              "properties": {"type": {}, "source": {"type": "string", "minLength": 1}},
-              "required": ["source"],
-              "additionalProperties": false
-            }
-          }
-        ]
+          "additionalProperties": false
+        }
       },
-      "description": "Input-only action list. Supported actions are Replace and File; actions run in order, and File is terminal."
+      "else": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^\\s*(?:[Rr][Ee][Pp][Ll][Aa][Cc][Ee]|[Ff][Ii][Ll][Ee])\\s*$",
+              "description": "Supported actions: Replace, File"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {"type": {"pattern": "^\\s*[Rr][Ee][Pp][Ll][Aa][Cc][Ee]\\s*$"}}
+              },
+              "then": {
+                "type": "object",
+                "properties": {
+                  "type": {},
+                  "variables": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {"type": "string", "minLength": 1},
+                        "expression": {"type": ["number", "string"]},
+                        "placeholder": {"type": "string", "minLength": 1}
+                      },
+                      "required": ["name", "placeholder"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["variables"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {"type": {"pattern": "^\\s*[Ff][Ii][Ll][Ee]\\s*$"}}
+              },
+              "then": {
+                "type": "object",
+                "properties": {"type": {}, "source": {"type": "string", "minLength": 1}},
+                "required": ["source"],
+                "additionalProperties": false
+              }
+            }
+          ]
+        },
+        "description": "Input-only action list. Supported actions are Replace and File; actions run in order, and File is terminal."
+      }
     }
   },
   "additionalProperties": false,
@@ -80,7 +115,7 @@
     {
       "name": "Replace",
       "fields": "variables list",
-      "description": "Each item: name and placeholder required; expression optional; values use scientific notation."
+      "description": "Default numeric format is .8E. In typed mode use direct scalar text and check exact placeholder counts."
     },
     {
       "name": "File",

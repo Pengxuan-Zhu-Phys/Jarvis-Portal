@@ -1,0 +1,23 @@
+title: HepMC format manual
+summary: Count HepMC ASCII events and select a named weight for streaming statistics.
+lexer: text
+yaml: |
+  output:
+  - name: result
+    path: events.hepmc
+    type: HepMC
+    variables:
+    - name: sum_weights
+      entry: nominal.sum
+    weight_name: central
+output_notes:
+- Count HepMC ASCII events and select a named weight for streaming statistics.
+output_slice: |
+  HepMC::Version 2.06.09
+  HepMC::IO_GenEvent-START_EVENT_LISTING
+  E 0 -1 -1 -1 -1 0 0 1 0 0 0 1 1.5
+  N 1 "central"
+  V -1 0 0 0 0 0 0 1 0
+  P 1 22 0 0 1 1 0 1 0 0 0 0
+  HepMC::IO_GenEvent-END_EVENT_LISTING
+output_title: Output file · events.hepmc

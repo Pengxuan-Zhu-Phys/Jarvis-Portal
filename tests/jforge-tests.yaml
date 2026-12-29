@@ -30,6 +30,10 @@ groups:
       - src/**/*.json
       - tests/**/*.py
       - examples/**/*.csv
+      - examples/**/*.cmd
+      - examples/**/*.hepmc
+      - examples/**/*.lhe
+      - examples/**/*.txt
       - examples/**/*.dat
       - examples/**/*.in
       - examples/**/*.json

@@ -1,0 +1,20 @@
+title: MG5Banner format manual
+summary: Read MGRunCard settings and MGGenerationInfo from a MadGraph banner.
+lexer: text
+yaml: |
+  output:
+  - name: result
+    path: banner.txt
+    type: MG5Banner
+    variables:
+    - name: xsec
+      entry: cross_section_pb
+output_notes:
+- Read MGRunCard settings and MGGenerationInfo from a MadGraph banner.
+output_slice: |
+  <header>
+  <MGGenerationInfo>
+  # Integrated weight (pb) : 0.25
+  </MGGenerationInfo>
+  </header>
+output_title: Output file · banner.txt

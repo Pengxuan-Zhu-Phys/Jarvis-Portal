@@ -53,6 +53,12 @@ wolfram = "jarvis_portal.adapters.wolfram:WolframAdapter"
 text = "jarvis_portal.adapters.text:TextAdapter"
 slha = "jarvis_portal.adapters.slha:SLHAAdapter"
 xslha = "jarvis_portal.adapters.xslha:XSLHAAdapter"
+yaml = "jarvis_portal.adapters.yaml:YamlAdapter"
+mg5runcard = "jarvis_portal.adapters.cards:MG5RunCardAdapter"
+pythia8card = "jarvis_portal.adapters.cards:Pythia8CardAdapter"
+mg5banner = "jarvis_portal.adapters.cards:MG5BannerAdapter"
+lhe = "jarvis_portal.adapters.lhe:LHEAdapter"
+hepmc = "jarvis_portal.adapters.hepmc:HepMCAdapter"
 
 [project.scripts]
 jportal = "jarvis_portal.cli:main"

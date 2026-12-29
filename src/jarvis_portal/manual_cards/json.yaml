@@ -42,7 +42,9 @@ output_title: Output file slice · output.json
 output_slice: '{"z": 32.54961969261009, "Time": 0.9536228317331004}'
 observables: "{'z': 32.54961969261009}"
 input_notes:
+  - Typed Replace updates whole placeholder values in an existing template. Run Dump separately.
   - Example uses the EggBox JSON IO paired with the Bridson Operas workflow.
   - Dump evaluates x/y expressions and creates the nested test.config.x entry.
 output_notes:
+  - Use strict mode to reject missing fields. A list of keys and indices selects array elements.
   - Only z is read; Time remains an unconfigured JSON field.

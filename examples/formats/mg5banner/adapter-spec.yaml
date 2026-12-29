@@ -1,0 +1,7 @@
+output:
+- name: result
+  path: banner.txt
+  type: MG5Banner
+  variables:
+  - name: xsec
+    entry: cross_section_pb

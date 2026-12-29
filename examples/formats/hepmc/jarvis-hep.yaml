@@ -1,0 +1,15 @@
+Calculators:
+  Modules:
+  - name: HepMCExample
+    execution:
+      path: '&J/calculators/hepmc_example'
+      commands: []
+      input: []
+      output:
+      - name: result
+        path: events.hepmc
+        type: HepMC
+        variables:
+        - name: sum_weights
+          entry: nominal.sum
+        weight_name: central

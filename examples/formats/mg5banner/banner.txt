@@ -1,0 +1,5 @@
+<header>
+<MGGenerationInfo>
+# Integrated weight (pb) : 0.25
+</MGGenerationInfo>
+</header>

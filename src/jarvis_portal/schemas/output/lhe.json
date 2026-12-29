@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/output/lhe.json",
+  "type": "object",
+  "x-jarvis-example": "name: result\npath: events.lhe\ntype: LHE\nvariables:\n- name: events\n  entry: events",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"type": "string", "minLength": 1},
+    "path": {"type": "string", "minLength": 1},
+    "type": {"const": "LHE"},
+    "save": {"type": "boolean"},
+    "variables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "entry"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "entry": {
+            "oneOf": [
+              {"type": "string", "minLength": 1},
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [{"type": "string", "minLength": 1}, {"type": "integer", "minimum": 0}]
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "description": "Count complete LHE events and read init subprocess cross sections in pb."
+}

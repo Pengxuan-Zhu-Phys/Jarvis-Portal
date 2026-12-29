@@ -5,10 +5,9 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from jarvis_portal.adapters._structured import replace_document, select, strict_json
 from jarvis_portal.context import IOContext
 from jarvis_portal.core.schema import BuiltinSchema
-
-_MISSING = object()
 
 
 class JsonAdapter(BuiltinSchema):
@@ -33,6 +32,8 @@ class JsonAdapter(BuiltinSchema):
         data: dict[str, Any],
     ) -> dict[str, Any]:
         path = context.path(spec["path"])
+        if any(a.get("type") == "Replace" for a in spec.get("actions", [])):
+            return replace_document(context, spec, data, is_yaml=False)
         payload = _read_json_document(path, context=context, allow_missing=True)
         observables: dict[str, Any] = {}
 
@@ -61,16 +62,10 @@ class JsonAdapter(BuiltinSchema):
 
     def _read_sync(self, context: IOContext, spec: dict[str, Any]) -> dict[str, Any]:
         path = context.path(spec["path"])
+        if spec.get("strict"):
+            return select(strict_json(path.read_text(encoding="utf-8")), spec.get("variables", []))
         payload = _read_json_document(path, context=context)
-        observables: dict[str, Any] = {}
-        for variable in spec.get("variables", []):
-            name = variable["name"]
-            entry = variable.get("entry")
-            value = _get_nested(payload, str(entry)) if entry else payload.get(name, _MISSING)
-            if value is not _MISSING:
-                observables[name] = value
-        # SAMPLE save/.temp is HEP FileOperation-owned (not Portal).
-        return observables
+        return select(payload, spec.get("variables", []), strict=False)
 
 
 def _read_json_document(
@@ -157,15 +152,6 @@ def _set_nested(payload: dict[str, Any], entry: str, value: Any) -> None:
     current[parts[-1]] = value
 
 
-def _get_nested(payload: dict[str, Any], entry: str) -> Any:
-    current: Any = payload
-    for part in [part for part in entry.split(".") if part]:
-        if not isinstance(current, dict) or part not in current:
-            return _MISSING
-        current = current[part]
-    return current
-
-
 def _to_json_compatible(value: Any) -> Any:
     if isinstance(value, dict):
         return {str(key): _to_json_compatible(item) for key, item in value.items()}
@@ -179,7 +165,6 @@ def _to_json_compatible(value: Any) -> Any:
         except ValueError:
             return value
     return value
-
 
 
 def _log_error(context: IOContext | None, message: str) -> None:

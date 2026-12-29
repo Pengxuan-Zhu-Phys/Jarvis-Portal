@@ -1,0 +1,10 @@
+<LesHouchesEvents version="1.0">
+<init>
+2212 2212 6500 6500 0 0 0 0 -4 1
+0.25 0.01 1.0 1
+</init>
+<event>
+1 1 1.0 1.0 0.0 0.0
+22 1 0 0 0 0 0 0 1 1 0 0 9
+</event>
+</LesHouchesEvents>

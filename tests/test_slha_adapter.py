@@ -647,3 +647,18 @@ def test_slha_edit_rejects_ambiguous_block_or_entry(tmp_path):
                 )
             )
         assert path.read_text() == before
+
+
+def test_slha_zero_expression_never_uses_fallback(tmp_path):
+    path = tmp_path / "card.slha"
+    path.write_text("@TB@")
+    variable = dict(name="tb", placeholder="@TB@", expression=0)
+    spec = dict(path=str(path), actions=[dict(type="Replace", variables=[variable])])
+    adapter = SLHAAdapter()
+    with pytest.raises(ValueError, match="evaluate_expression"):
+        asyncio.run(adapter.write_input(IOContext(), spec, {"tb": 10}))
+    assert path.read_text() == "@TB@"
+    context = IOContext(evaluate_expression=lambda expr, data: float(expr))
+    result = asyncio.run(adapter.write_input(context, spec, {"tb": 10}))
+    assert result == {"tb": 0}
+    assert path.read_text() == "0.00000000E+00"

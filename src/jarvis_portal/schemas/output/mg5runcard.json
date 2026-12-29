@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis-hep.org/schema/v2/io/output/mg5runcard.json",
+  "type": "object",
+  "x-jarvis-example": "name: result\npath: run_card.dat\ntype: MG5RunCard\nvariables:\n- name: events\n  entry: nevents",
+  "required": ["name", "path", "type"],
+  "properties": {
+    "name": {"type": "string", "minLength": 1},
+    "path": {"type": "string", "minLength": 1},
+    "type": {"const": "MG5RunCard"},
+    "save": {"type": "boolean"},
+    "variables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "entry"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "entry": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "x-jarvis-zone": "delegated",
+  "description": "Read MadGraph run-card assignments in value = key order."
+}

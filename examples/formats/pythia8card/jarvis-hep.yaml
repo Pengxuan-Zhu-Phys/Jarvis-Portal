@@ -1,0 +1,14 @@
+Calculators:
+  Modules:
+  - name: Pythia8CardExample
+    execution:
+      path: '&J/calculators/pythia8card_example'
+      commands: []
+      input: []
+      output:
+      - name: result
+        path: shower.cmd
+        type: Pythia8Card
+        variables:
+        - name: seed
+          entry: Random:seed

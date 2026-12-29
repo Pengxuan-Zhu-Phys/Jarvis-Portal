@@ -1,0 +1,15 @@
+title: Pythia8Card format manual
+summary: Read case-insensitive Pythia8 settings. The last assignment wins.
+lexer: text
+yaml: |
+  output:
+  - name: result
+    path: shower.cmd
+    type: Pythia8Card
+    variables:
+    - name: seed
+      entry: Random:seed
+output_notes:
+- Read case-insensitive Pythia8 settings. The last assignment wins.
+output_slice: Random:seed = 42
+output_title: Output file · shower.cmd

@@ -1,13 +1,17 @@
-"""V2 builtin format registration (base formats + SLHA/xSLHA when importable)."""
+"""Register V2 document, generator and event data formats."""
 
 from __future__ import annotations
 
+from jarvis_portal.adapters.cards import MG5BannerAdapter, MG5RunCardAdapter, Pythia8CardAdapter
 from jarvis_portal.adapters.csv import CsvAdapter
 from jarvis_portal.adapters.dat import DatAdapter
+from jarvis_portal.adapters.hepmc import HepMCAdapter
 from jarvis_portal.adapters.json import JsonAdapter
+from jarvis_portal.adapters.lhe import LHEAdapter
 from jarvis_portal.adapters.text import TextAdapter
 from jarvis_portal.adapters.tsv import TsvAdapter
 from jarvis_portal.adapters.wolfram import WolframAdapter
+from jarvis_portal.adapters.yaml import YamlAdapter
 from jarvis_portal.core.registry import IORegistry
 
 
@@ -19,6 +23,15 @@ def register_builtins(registry: IORegistry) -> IORegistry:
     registry.register("DAT", DatAdapter(), "both")
     registry.register("Wolfram", WolframAdapter(), "both")
     registry.register("Text", TextAdapter(), "input")
+    for adapter in (
+        YamlAdapter,
+        MG5RunCardAdapter,
+        Pythia8CardAdapter,
+        MG5BannerAdapter,
+        LHEAdapter,
+        HepMCAdapter,
+    ):
+        registry.register(adapter.format_name, adapter())
     _register_hep_formats(registry)
     return registry
 

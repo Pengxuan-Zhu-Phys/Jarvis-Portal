@@ -1,0 +1,15 @@
+title: MG5RunCard format manual
+summary: Read MadGraph run-card assignments in value = key order.
+lexer: text
+yaml: |
+  output:
+  - name: result
+    path: run_card.dat
+    type: MG5RunCard
+    variables:
+    - name: events
+      entry: nevents
+output_notes:
+- Read MadGraph run-card assignments in value = key order.
+output_slice: 1000 = nevents ! requested events
+output_title: Output file · run_card.dat

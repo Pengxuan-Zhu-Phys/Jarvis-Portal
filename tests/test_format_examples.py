@@ -11,7 +11,8 @@ from jarvis_portal.v2 import create_default_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAT_ROOT = ROOT / "examples" / "formats"
-FORMAT_DIRS = ("json", "slha", "xslha", "csv", "tsv", "dat", "wolfram")
+FORMAT_DIRS = ("json", "slha", "xslha", "csv", "tsv", "dat", "wolfram",
+               "yaml", "hepmc", "lhe", "mg5runcard", "mg5banner", "pythia8card")
 
 
 def test_format_example_directories_have_required_files():

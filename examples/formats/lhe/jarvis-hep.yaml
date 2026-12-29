@@ -1,0 +1,14 @@
+Calculators:
+  Modules:
+  - name: LHEExample
+    execution:
+      path: '&J/calculators/lhe_example'
+      commands: []
+      input: []
+      output:
+      - name: result
+        path: events.lhe
+        type: LHE
+        variables:
+        - name: events
+          entry: events

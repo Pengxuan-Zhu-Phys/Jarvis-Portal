@@ -129,7 +129,9 @@ def _write_value(
 ) -> Any:
     name = variable.get("name")
     value = variable["value"] if "value" in variable else data.get(name)
-    if context.evaluate_expression is not None and variable.get("expression"):
+    if "expression" in variable:
+        if context.evaluate_expression is None:
+            raise ValueError("SLHA expression needs IOContext.evaluate_expression")
         value = context.evaluate_expression(str(variable["expression"]), data)
         if name:
             observables[str(name)] = value

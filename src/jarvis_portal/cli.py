@@ -48,6 +48,12 @@ _FORMAT_DESCRIPTIONS = {
     "wolfram": "Wolfram Language associations",
     "slha": "SLHA blocks and decay tables",
     "xslha": "extended SLHA output via xslha",
+    "yaml": "typed YAML templates and field selection",
+    "mg5runcard": "MadGraph run settings",
+    "mg5banner": "MadGraph generation metadata",
+    "pythia8card": "Pythia8 settings",
+    "lhe": "Les Houches event counts and cross sections",
+    "hepmc": "ASCII event counts and named weights",
 }
 
 

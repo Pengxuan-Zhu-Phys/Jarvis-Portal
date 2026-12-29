@@ -1,0 +1,25 @@
+title: LHE format manual
+summary: Count complete LHE events and read init subprocess cross sections in pb.
+lexer: text
+yaml: |
+  output:
+  - name: result
+    path: events.lhe
+    type: LHE
+    variables:
+    - name: events
+      entry: events
+output_notes:
+- Count complete LHE events and read init subprocess cross sections in pb.
+output_slice: |
+  <LesHouchesEvents version="1.0">
+  <init>
+  2212 2212 6500 6500 0 0 0 0 -4 1
+  0.25 0.01 1.0 1
+  </init>
+  <event>
+  1 1 1.0 1.0 0.0 0.0
+  22 1 0 0 0 0 0 0 1 1 0 0 9
+  </event>
+  </LesHouchesEvents>
+output_title: Output file · events.lhe

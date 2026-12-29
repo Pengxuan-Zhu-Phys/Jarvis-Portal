@@ -4,6 +4,20 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 `jarvis_portal`, CLI `jportal`). The format reference is the
 [File Formats](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/) page of the online documentation.
 
+## Unreleased
+
+- Text, JSON and YAML inputs support opt-in typed `Replace`. Bindings are
+  matched against the original file with explicit counts. Text preserves
+  integer seeds and paths. JSON and YAML accept whole lists and mappings.
+  YAML retains surrounding comments. Failed replacements leave the file intact.
+- JSON and YAML outputs support path segments for keys and list indices.
+  JSON also offers strict reads for required outputs.
+- The V2 registry exposes MG5RunCard, Pythia8Card and MG5Banner metadata,
+  plus streaming LHE and HepMC ASCII event summaries, including gzip files.
+  HepMC nominal-weight summaries support explicit selection by weight name.
+- SLHA input now evaluates zero-valued expressions and reports a missing
+  expression evaluator instead of silently using a different input value.
+
 ## 1.5.6 — 2026-12-13
 - The `SLHA` input action accepts spectrum-generator input cards without a
   `MASS` block and matches block names case-insensitively. Editing one entry

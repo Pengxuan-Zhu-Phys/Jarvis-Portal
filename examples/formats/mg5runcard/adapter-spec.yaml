@@ -1,0 +1,7 @@
+output:
+- name: result
+  path: run_card.dat
+  type: MG5RunCard
+  variables:
+  - name: events
+    entry: nevents

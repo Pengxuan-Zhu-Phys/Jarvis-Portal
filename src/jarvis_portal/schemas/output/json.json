@@ -16,7 +16,12 @@
     "variables": {
       "type": "array",
       "items": {"oneOf": [{"$ref": "#/$defs/rootVariable"}, {"$ref": "#/$defs/entryVariable"}]},
-      "description": "Output bindings use one of two exact shapes: {name} reads a same-named root key; {name, entry} reads a dotted JSON path."
+      "description": "Select a root key, dotted key path, or list of keys and zero-based indices."
+    },
+    "strict": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reject missing fields, duplicate document keys and non-finite data."
     }
   },
   "$defs": {
@@ -44,9 +49,14 @@
           "minLength": 1
         },
         "entry": {
-          "description": "Required dotted source path inside the JSON object.",
-          "type": "string",
-          "minLength": 1
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "integer", "minimum": 0}]}
+            }
+          ]
         }
       },
       "additionalProperties": false

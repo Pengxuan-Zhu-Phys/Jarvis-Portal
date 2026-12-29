@@ -1,0 +1,7 @@
+output:
+- name: result
+  path: shower.cmd
+  type: Pythia8Card
+  variables:
+  - name: seed
+    entry: Random:seed

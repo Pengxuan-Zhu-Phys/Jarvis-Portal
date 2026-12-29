@@ -15,28 +15,63 @@
     "save": {"type": "boolean", "description": "Keep the file after the sample finishes when true."},
     "actions": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["type", "variables"],
-        "properties": {
-          "type": {"const": "Dump", "description": "JSON input action name; the supported value is Dump."},
-          "variables": {
-            "type": "array",
-            "items": {
-              "oneOf": [
-                {"$ref": "#/$defs/directRootVariable"},
-                {"$ref": "#/$defs/directEntryVariable"},
-                {"$ref": "#/$defs/expressionRootVariable"},
-                {"$ref": "#/$defs/expressionEntryVariable"}
-              ]
-            },
-            "description": "Variable bindings for this action."
-          }
-        },
-        "additionalProperties": false,
-        "x-jarvis-zone": "closed"
+      "if": {"contains": {"type": "object", "required": ["mode"]}},
+      "then": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["type", "mode", "variables"],
+          "properties": {
+            "type": {"const": "Replace"},
+            "mode": {"const": "typed"},
+            "variables": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["name", "placeholder"],
+                "properties": {
+                  "name": {"type": "string", "minLength": 1},
+                  "placeholder": {"type": "string", "minLength": 1},
+                  "expression": {"type": ["number", "string"]},
+                  "count": {"type": "integer", "minimum": 1, "default": 1}
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
       },
-      "description": "Input-only action list. Supported action: Dump. Each Dump variable uses one of four exact shapes: {name}, {name, entry}, {name, expression}, or {name, expression, entry}."
+      "else": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["type", "variables"],
+          "properties": {
+            "type": {
+              "const": "Dump",
+              "description": "JSON input action name; the supported value is Dump."
+            },
+            "variables": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {"$ref": "#/$defs/directRootVariable"},
+                  {"$ref": "#/$defs/directEntryVariable"},
+                  {"$ref": "#/$defs/expressionRootVariable"},
+                  {"$ref": "#/$defs/expressionEntryVariable"}
+                ]
+              },
+              "description": "Variable bindings for this action."
+            }
+          },
+          "additionalProperties": false,
+          "x-jarvis-zone": "closed"
+        },
+        "description": "Input-only action list. Supported action: Dump. Each Dump variable uses one of four exact shapes: {name}, {name, entry}, {name, expression}, or {name, expression, entry}."
+      }
     }
   },
   "$defs": {
@@ -121,6 +156,11 @@
       "name": "Dump",
       "fields": "variables list",
       "description": "OneOf four shapes: direct or expression value, each at the root or at a dotted entry path."
+    },
+    {
+      "name": "Replace",
+      "fields": "mode: typed, variables list",
+      "description": "Replace original placeholders once, preserving types. An explicit count requires that many matches."
     }
   ]
 }

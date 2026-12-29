@@ -9,7 +9,7 @@ It provides format-specific read/write behavior for scientific file formats used
 | Surface | Import | Default formats |
 |---------|--------|-----------------|
 | **V1** (top-level / `jarvis_portal.v1`) | `from jarvis_portal import create_entry_point_registry` | JSON, CSV, TSV, DAT, Wolfram, Text (input) |
-| **V2** | `from jarvis_portal.v2 import create_entry_point_registry` | above **+ SLHA, xSLHA** |
+| **V2** | `from jarvis_portal.v2 import create_entry_point_registry` | above + SLHA, xSLHA, YAML, MG5RunCard, Pythia8Card, MG5Banner, LHE, HepMC |
 
 Shared IO implementations live under `jarvis_portal.adapters`. Do not call V1 factory
 functions from V2 code (or vice versa).
@@ -26,7 +26,7 @@ Jarvis-Portal owns:
   `Dump` actions: unfilled cells raise an error before writing, preserving the
   existing file. No implicit zeros are inserted; later actions may fill gaps.
 - plain-text input placeholder replacement and upstream-file copying
-- future adapters for ROOT, HepMC, LHE, YODA, SPheno, MadGraph cards, and related HEP formats
+- YAML template replacement and field selection, generator metadata and streaming event statistics
 
 Jarvis-HEP owns:
 
@@ -38,6 +38,46 @@ Jarvis-HEP owns:
 - logger and IO manager integration
 - deciding which variables are written or read
 - plain file copy/save helpers that do not require format parsing
+
+## Typed templates and metadata
+
+Use a private copy of the template. Add `mode: typed` to a `Replace` action to insert
+a scalar into Text or a complete value into YAML or JSON. Each placeholder must
+occur once unless the binding specifies a positive `count`. Only the original
+template is matched. A failed edit leaves the file untouched. Use separate calls
+for legacy actions such as Text File or JSON Dump.
+
+```yaml
+input:
+  - name: config
+    type: YAML
+    path: run.yaml
+    actions:
+      - type: Replace
+        mode: typed
+        variables:
+          - {name: files, placeholder: ">>>FILES<<<"}
+output:
+  - name: result
+    type: YAML
+    path: run.yaml
+    variables:
+      - {name: first_file, entry: [settings, files, 0]}
+```
+
+For a template containing `settings: {files: ">>>FILES<<<"}`, supply `files`
+as a list of strings. YAML editing preserves comments and surrounding text.
+Use one document with unique string keys and JSON-compatible values. Anchors,
+explicit tags and block-scalar placeholders are rejected. JSON and YAML support
+dotted keys and explicit lists of keys and indices. Set `strict: true` on JSON
+outputs to reject malformed documents, duplicate keys and missing fields.
+
+V2 includes output-only readers for generator metadata and plain or gzip event files.
+LHE exposes individual subprocess rows, summed cross sections in pb and the
+quadrature uncertainty for independent rows. HepMC ASCII 2 and 3 expose event
+counts and named weight statistics. Set `weight_name` when several weights are
+present. These readers check record structure and counts. Physics validation,
+cross-file normalization and choosing a weight belong to the caller.
 
 ## Quick Install
 

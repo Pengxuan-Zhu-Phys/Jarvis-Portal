@@ -1,0 +1,7 @@
+output:
+- name: result
+  path: events.lhe
+  type: LHE
+  variables:
+  - name: events
+    entry: events
