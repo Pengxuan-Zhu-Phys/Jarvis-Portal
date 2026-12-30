@@ -13,7 +13,7 @@ input:
         variables:
           - { name: "HiggsMass", entry: "SMParameters.HiggsMass" }
           - { name: "alpha_s", entry: "SMParameters.alpha_s" }
-          - { name: "BR_bb", expression: "BR_bb", entry: "BranchingFractions.bb" }
+          - { name: "input_BR_bb", expression: "BR_bb", entry: "BranchingFractions.bb" }
 
 output:
   - name: observables

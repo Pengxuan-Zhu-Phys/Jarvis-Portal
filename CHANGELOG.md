@@ -6,17 +6,39 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 
 ## Unreleased
 
-- Text, JSON and YAML inputs support opt-in typed `Replace`. Bindings are
-  matched against the original file with explicit counts. Text preserves
-  integer seeds and paths. JSON and YAML accept whole lists and mappings.
-  YAML retains surrounding comments. Failed replacements leave the file intact.
-- JSON and YAML outputs support path segments for keys and list indices.
-  JSON also offers strict reads for required outputs.
-- The V2 registry exposes MG5RunCard, Pythia8Card and MG5Banner metadata,
-  plus streaming LHE and HepMC ASCII event summaries, including gzip files.
-  HepMC nominal-weight summaries support explicit selection by weight name.
-- SLHA input now evaluates zero-valued expressions and reports a missing
-  expression evaluator instead of silently using a different input value.
+### Templates and field selection
+
+- Use `mode: typed` on a Text, JSON or YAML `Replace` action to preserve
+  integer seeds and paths, or insert whole lists and mappings into structured
+  documents. Set `count` for repeated placeholders. Matches use the original
+  template, failed edits leave it intact, and YAML retains surrounding comments.
+- Select nested JSON and YAML values with a list of keys and zero-based indices.
+  Set `strict: true` on JSON output to reject malformed documents, duplicate
+  keys, non-finite values and missing fields.
+- SLHA now evaluates zero-valued expressions. An expression without an
+  `IOContext.evaluate_expression` callback raises an error.
+
+### Generator metadata and event files
+
+- Read MadGraph and Pythia settings with `MG5RunCard` and `Pythia8Card`.
+  `MG5Banner` distinguishes requested events from generated events and
+  reports the integrated weight in pb.
+- Stream plain or gzip-compressed LHE and HepMC ASCII 2 and 3 files. LHE
+  exposes event counts, subprocess cross sections and combined uncertainties.
+  HepMC reports counts and weight statistics. Use `weight_name` to select
+  one weight when several are present.
+
+### Command line
+
+- `jportal` now runs cards and lists manuals with the same V2 formats as
+  `Jarvis portal`. The top-level Python registry retains its V1 formats.
+- Use `jportal man` to see which formats support input and output.
+  `jportal man FORMAT --json` returns the manual and applicable IO schemas.
+  Help, manuals and file execution accept `--json` before or after the command.
+  Plain file execution still prints the observable dictionary directly.
+- Unknown commands, missing cards, invalid input and unknown manual topics
+  now exit with code 2. Runtime failures exit with code 1. JSON errors include
+  a message and a suggested command. Use `--debug` for a traceback.
 
 ## 1.5.6 — 2026-12-13
 - The `SLHA` input action accepts spectrum-generator input cards without a

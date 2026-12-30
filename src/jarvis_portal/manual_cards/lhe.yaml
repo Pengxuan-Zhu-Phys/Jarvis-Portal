@@ -1,16 +1,23 @@
 title: LHE format manual
-summary: Count complete LHE events and read init subprocess cross sections in pb.
+summary: Stream plain or gzip LHE files and read subprocess cross sections in pb.
 lexer: text
 yaml: |
   output:
-  - name: result
-    path: events.lhe
-    type: LHE
-    variables:
-    - name: events
-      entry: events
+    - name: sample
+      path: events.lhe
+      type: LHE
+      variables:
+        - {name: count, entry: events}
+        - {name: sigma_pb, entry: cross_section_pb}
+        - {name: error_pb, entry: cross_section_uncert_pb}
+        - {name: first_id, entry: [processes, 0, id]}
+output_observables: |
+  {'count': 1, 'sigma_pb': 0.25, 'error_pb': 0.01, 'first_id': 1}
 output_notes:
-- Count complete LHE events and read init subprocess cross sections in pb.
+  - Use a .gz suffix for gzip. Each complete event counts once, including grouped events.
+  - processes contains id, cross_section_pb and cross_section_uncert_pb in init order.
+  - The total sums the subprocess cross sections. Errors combine in quadrature assuming independent rows.
+  - Use a zero-based list index to select an individual subprocess.
 output_slice: |
   <LesHouchesEvents version="1.0">
   <init>

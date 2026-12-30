@@ -1,17 +1,23 @@
 title: HepMC format manual
-summary: Count HepMC ASCII events and select a named weight for streaming statistics.
+summary: Stream HepMC ASCII 2 or 3 events and summarize one weight.
 lexer: text
 yaml: |
   output:
-  - name: result
-    path: events.hepmc
-    type: HepMC
-    variables:
-    - name: sum_weights
-      entry: nominal.sum
-    weight_name: central
+    - name: shower
+      path: events.hepmc
+      type: HepMC
+      weight_name: central
+      variables:
+        - {name: count, entry: events}
+        - {name: sum_weights, entry: nominal.sum}
+        - {name: sum_squared, entry: nominal.sum_squared}
+output_observables: |
+  {'count': 1, 'sum_weights': 1.5, 'sum_squared': 2.25}
 output_notes:
-- Count HepMC ASCII events and select a named weight for streaming statistics.
+  - Use a .gz suffix for gzip. Request events alone to count records without selecting a weight.
+  - For multiple weights set weight_name to one exact, unique name. Single weights may omit it.
+  - nominal returns name, min, max, sum and sum_squared. Negative weights contribute with their sign to sum.
+  - sum_squared adds the squared event weights. No cross section or luminosity normalization is applied.
 output_slice: |
   HepMC::Version 2.06.09
   HepMC::IO_GenEvent-START_EVENT_LISTING

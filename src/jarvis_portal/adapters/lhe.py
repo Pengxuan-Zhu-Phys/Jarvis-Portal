@@ -59,6 +59,9 @@ class LHEAdapter(MetadataAdapter):
                     if processes is not None or len(stack) != 1:
                         raise ValueError("Unexpected init block")
                     processes = _processes(node.text)
+                elif node.tag == "eventgroup":
+                    if len(stack) != 1 or processes is None:
+                        raise ValueError("Unexpected LHE event group")
                 elif node.tag == "event":
                     if processes is None or stack[-1].tag not in ("LesHouchesEvents", "eventgroup"):
                         raise ValueError("Event outside initialized LHE stream")
@@ -76,12 +79,17 @@ class LHEAdapter(MetadataAdapter):
             raise ValueError(f"Invalid LHE XML: {exc}") from exc
         if not processes or not count:
             raise ValueError("Missing LHE initialization or events")
+        try:
+            total = math.fsum(p["cross_section_pb"] for p in processes)
+        except OverflowError as exc:
+            raise ValueError("Non-finite LHE cross section") from exc
+        # Combine independent integration errors, keeping the original rows available.
+        error = math.hypot(*(p["cross_section_uncert_pb"] for p in processes))
+        if not math.isfinite(error):
+            raise ValueError("Non-finite LHE cross section uncertainty")
         return {
             "events": count,
             "processes": processes,
-            "cross_section_pb": math.fsum(p["cross_section_pb"] for p in processes),
-            # Independent integration errors. Keep the original rows available.
-            "cross_section_uncert_pb": math.hypot(
-                *(p["cross_section_uncert_pb"] for p in processes)
-            ),
+            "cross_section_pb": total,
+            "cross_section_uncert_pb": error,
         }

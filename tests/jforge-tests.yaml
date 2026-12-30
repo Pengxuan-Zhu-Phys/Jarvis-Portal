@@ -68,3 +68,5 @@ checks:
         commands:
           - [jportal, --version]
           - [jportal, -h]
+          - [jportal, man, --json]
+          - [jportal, man, yaml, --json]

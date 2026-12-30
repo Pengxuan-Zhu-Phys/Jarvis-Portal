@@ -15,9 +15,22 @@ yaml: |
           source: upstream_output
 input_title: Input file slice · hdecay.in
 input_before: 'MASS = >>>HIGGS_MASS<<<'
-input_after: MASS = 1.250000E+02
+input_after: MASS = 1.25000000E+02
+typed_example: |
+  # Start with the line: seed = >>>SEED<<<
+  observables: {seed: 42}
+  input:
+    - name: settings
+      type: Text
+      path: settings.txt
+      actions:
+        - type: Replace
+          mode: typed
+          variables:
+            - {name: seed, placeholder: ">>>SEED<<<"}
 input_notes:
   - Default Replace formats numeric values using scientific notation.
-  - Use mode typed for integers and single-line strings. The default match count is one.
+  - Typed replacement writes seed = 42. Integers and single-line paths keep their spelling.
+  - Set count on a variable for repeated matches. The default is one. Mismatches leave the file intact.
   - Typed actions must be used in a separate call from File or legacy Replace.
   - Actions run in order; File is terminal and copies source byte-for-byte.

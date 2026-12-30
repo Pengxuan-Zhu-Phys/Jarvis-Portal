@@ -1,15 +1,23 @@
 title: MG5RunCard format manual
-summary: Read MadGraph run-card assignments in value = key order.
+summary: Read requested MadGraph settings from a run card.
 lexer: text
 yaml: |
   output:
-  - name: result
-    path: run_card.dat
-    type: MG5RunCard
-    variables:
-    - name: events
-      entry: nevents
-output_notes:
-- Read MadGraph run-card assignments in value = key order.
-output_slice: 1000 = nevents ! requested events
+    - name: requested
+      path: run_card.dat
+      type: MG5RunCard
+      variables:
+        - {name: events, entry: nevents}
+        - {name: seed, entry: iseed}
+        - {name: beam_energy, entry: ebeam1}
 output_title: Output file · run_card.dat
+output_slice: |
+  1000 = nevents ! requested events
+  42 = iseed
+  6.5D+03 = ebeam1
+output_observables: |
+  {'events': 1000, 'seed': 42, 'beam_energy': 6500.0}
+output_notes:
+  - Read value = key assignments. Names ignore case and the last nonempty assignment wins.
+  - "Comments start with ! or #. Fortran exponents and logical values are recognized."
+  - Use MG5Banner or LHE to check how many events were generated.

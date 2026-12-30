@@ -1,20 +1,31 @@
 title: MG5Banner format manual
-summary: Read MGRunCard settings and MGGenerationInfo from a MadGraph banner.
+summary: Compare requested and generated events and read the integrated weight in pb.
 lexer: text
 yaml: |
   output:
-  - name: result
-    path: banner.txt
-    type: MG5Banner
-    variables:
-    - name: xsec
-      entry: cross_section_pb
-output_notes:
-- Read MGRunCard settings and MGGenerationInfo from a MadGraph banner.
+    - name: generation
+      path: banner.txt
+      type: MG5Banner
+      variables:
+        - {name: requested, entry: run.nevents}
+        - {name: generated, entry: nevents}
+        - {name: seed, entry: iseed}
+        - {name: sigma_pb, entry: cross_section_pb}
+output_title: Output file · banner.txt
 output_slice: |
   <header>
+  <MGRunCard>
+    1000 = nevents
+    42 = iseed
+  </MGRunCard>
   <MGGenerationInfo>
+  # Number of Events : 998
   # Integrated weight (pb) : 0.25
   </MGGenerationInfo>
   </header>
-output_title: Output file · banner.txt
+output_observables: |
+  {'requested': 1000, 'generated': 998, 'seed': 42, 'sigma_pb': 0.25}
+output_notes:
+  - Use run.KEY for lower-case MGRunCard settings. iseed also exposes run.iseed.
+  - nevents and cross_section_pb come from MGGenerationInfo. No unit conversion is applied.
+  - Missing requested fields and duplicate metadata blocks raise errors.

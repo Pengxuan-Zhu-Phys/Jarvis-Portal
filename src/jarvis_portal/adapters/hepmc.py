@@ -120,12 +120,25 @@ def _events(stream):
             current.seen_vertices += 1
             if version == 2:
                 parts = line.split()
-                if len(parts) < 10 or min(int(parts[7]), int(parts[8])) < 0:
+                if current.particles != current.expected_particles:
+                    raise ValueError("Inconsistent HepMC vertex particle count")
+                if (
+                    len(parts) < 10
+                    or min(int(parts[7]), int(parts[8])) < 0
+                    or len(parts) != 10 + int(parts[9])
+                ):
                     raise ValueError("Invalid HepMC vertex")
                 current.expected_particles += int(parts[7]) + int(parts[8])
         elif line.startswith("P "):
-            if current is None or len(line.split(None, 12)) < (13 if version == 2 else 10):
+            parts = line.split()
+            if current is None or len(parts) < (13 if version == 2 else 10):
                 raise ValueError("Invalid HepMC particle")
+            if version == 2:
+                # HepMC2 stores each flow as a pair of integer codes.
+                if current.particles >= current.expected_particles or len(parts) != 13 + 2 * int(
+                    parts[12]
+                ):
+                    raise ValueError("Invalid HepMC vertex particle or flow count")
             current.particles += 1
         elif not re.match(r"^(?:[AUCFHT] |#)", line):
             raise ValueError(f"Unexpected HepMC record: {line[:40]}")
@@ -165,13 +178,13 @@ class HepMCAdapter(MetadataAdapter):
             raise ValueError("No HepMC events")
         if not math.isfinite(total + correction) or not math.isfinite(squared):
             raise ValueError("Non-finite HepMC weight statistics")
-        return {
-            "events": count,
-            "nominal": {
+        result = {"events": count}
+        if need_weights:
+            result["nominal"] = {
                 "name": name,
                 "min": low,
                 "max": high,
                 "sum": total + correction,
                 "sum_squared": squared,
-            },
-        }
+            }
+        return result

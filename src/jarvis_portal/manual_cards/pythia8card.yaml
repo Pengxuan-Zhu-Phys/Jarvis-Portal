@@ -1,15 +1,22 @@
 title: Pythia8Card format manual
-summary: Read case-insensitive Pythia8 settings. The last assignment wins.
+summary: Read Pythia settings from a command file.
 lexer: text
 yaml: |
   output:
-  - name: result
-    path: shower.cmd
-    type: Pythia8Card
-    variables:
-    - name: seed
-      entry: Random:seed
-output_notes:
-- Read case-insensitive Pythia8 settings. The last assignment wins.
-output_slice: Random:seed = 42
+    - name: shower
+      path: shower.cmd
+      type: Pythia8Card
+      variables:
+        - {name: seed, entry: "Random:seed"}
+        - {name: shower_mode, entry: "PartonLevel:ISR"}
 output_title: Output file · shower.cmd
+output_slice: |
+  random:seed = 1
+  Random:seed = 42 ! override
+  PartonLevel:ISR = on
+output_observables: |
+  {'seed': 42, 'shower_mode': 'on'}
+output_notes:
+  - Read key = value assignments. Match the full key including the colon, ignoring case.
+  - The last nonempty assignment wins. Missing keys raise an error.
+  - Integers and floats are numeric. The switches on and off remain strings.

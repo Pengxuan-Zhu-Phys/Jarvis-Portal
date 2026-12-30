@@ -179,3 +179,46 @@ def test_corrupted_hepmc_rejected(tmp_path, before, after):
     path.write_text((ROOT / "hepmc/events.hepmc").read_text().replace(before, after))
     with pytest.raises(ValueError):
         read(path, "HepMC", dict(n="events", weight="nominal.sum"))
+
+
+@pytest.mark.parametrize("row", ["1.5e308 0.01", "0.25 1.5e308"])
+def test_nonfinite_lhe_aggregate_is_rejected(tmp_path, row):
+    path = tmp_path / "events.lhe"
+    path.write_text(
+        (ROOT / "lhe/events.lhe")
+        .read_text()
+        .replace("-4 1\n0.25 0.01 1.0 1", f"-4 2\n{row} 1.0 1\n{row} 1.0 2")
+    )
+    with pytest.raises(ValueError, match="Non-finite LHE"):
+        read(path, "LHE", dict(sigma="cross_section_pb"))
+
+
+def test_lhe_event_group_must_be_at_root(tmp_path):
+    path = tmp_path / "events.lhe"
+    source = (ROOT / "lhe/events.lhe").read_text()
+    grouped = source.replace("<event>", "<eventgroup><event>").replace(
+        "</event>", "</event></eventgroup>"
+    )
+    path.write_text(grouped)
+    assert read(path, "LHE", dict(n="events")) == dict(n=1)
+    path.write_text(
+        grouped.replace("<eventgroup>", "<extra><eventgroup>").replace(
+            "</eventgroup>", "</eventgroup></extra>"
+        )
+    )
+    with pytest.raises(ValueError, match="event group"):
+        read(path, "LHE", dict(n="events"))
+
+
+def test_hepmc2_vertex_and_particle_variable_length_records(tmp_path):
+    path = tmp_path / "events.hepmc"
+    source = (ROOT / "hepmc/events.hepmc").read_text()
+    valid = source.replace("0 1 0\nP", "0 1 1 0.9\nP").replace(
+        "0 0 0 0\nHepMC", "0 0 0 1 1 502\nHepMC"
+    )
+    path.write_text(valid)
+    assert read(path, "HepMC", dict(n="events")) == dict(n=1)
+    for malformed in (valid.replace(" 0.9\n", "\n"), valid.replace(" 502\n", "\n")):
+        path.write_text(malformed)
+        with pytest.raises(ValueError, match="Invalid HepMC"):
+            read(path, "HepMC", dict(n="events"))

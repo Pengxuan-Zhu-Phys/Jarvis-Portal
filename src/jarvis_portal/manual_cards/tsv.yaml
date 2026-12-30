@@ -21,7 +21,7 @@ yaml: |
         - { name: chi2, row: 0 }
         - { name: best_mass, column: mass, row: 0 }
 input_title: Input file slice · input.tsv
-input_before: "mass\tcoupling\n0.0\t0.0"
+input_before: "mass\tcoupling\n0.0\t0.314159"
 input_after: "mass\tcoupling\n125.0\t0.314159"
 output_title: Output file slice · output.tsv
 output_slice: "chi2\tmass\tfit_loglike\n1.50\t125.0\t-0.75"

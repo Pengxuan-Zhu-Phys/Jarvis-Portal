@@ -197,3 +197,23 @@ def test_text_matches_entire_marker(tmp_path):
     assert path.read_text() == ">>>>>X<<<<<"
     replace(path, "Text", {"x": 0}, [dict(name="x", placeholder=">>>>>X<<<<<")])
     assert path.read_text() == "0"
+
+
+@pytest.mark.parametrize("fmt", ["Text", "JSON", "YAML"])
+def test_typed_replace_resolves_one_destination(tmp_path, fmt):
+    path = tmp_path / "template"
+    path.write_text('{"value": ">>>X<<<"}')
+    paths = []
+
+    def resolve(name):
+        paths.append(name)
+        return str(path)
+
+    replace(
+        Path("input"),
+        fmt,
+        {"x": 1},
+        [dict(name="x", placeholder=">>>X<<<")],
+        ctx=IOContext(resolve_path=resolve),
+    )
+    assert paths == ["input"]

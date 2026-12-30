@@ -31,9 +31,9 @@ class JsonAdapter(BuiltinSchema):
         spec: dict[str, Any],
         data: dict[str, Any],
     ) -> dict[str, Any]:
-        path = context.path(spec["path"])
         if any(a.get("type") == "Replace" for a in spec.get("actions", [])):
             return replace_document(context, spec, data, is_yaml=False)
+        path = context.path(spec["path"])
         payload = _read_json_document(path, context=context, allow_missing=True)
         observables: dict[str, Any] = {}
 

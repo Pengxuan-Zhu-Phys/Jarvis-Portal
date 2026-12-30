@@ -48,6 +48,8 @@ template is matched. A failed edit leaves the file untouched. Use separate calls
 for legacy actions such as Text File or JSON Dump.
 
 ```yaml
+observables:
+  files: [events.dat, shower.dat]
 input:
   - name: config
     type: YAML
@@ -99,20 +101,28 @@ python -m build
 
 ## Basic Usage
 
-CLI:
+The standalone CLI and `Jarvis portal` both use the V2 formats. List their
+directions and inspect a manual with its input and output schemas.
 
 ```bash
-jportal file
-jportal man
-jportal man json
 jportal -h
-jportal -v
+jportal man
+jportal man yaml
+jportal man hepmc --json
+jportal --version
 ```
 
-`jportal file` prints the observable dictionary as JSON. Use `jportal man` or
-`jportal man <format>` for format documentation and `-h/--help` for command help.
-`-v`, `-V` and `--version` print the distribution name and version. Add
-`--json` to read the version in a script.
+Save the template example above as `card.yaml`, next to a fresh `run.yaml`
+containing `settings: {files: ">>>FILES<<<"}`. Then run `jportal card.yaml`.
+Paths are relative to the card. The command updates the template in place
+and prints `{"first_file": "events.dat"}`. Restore the template before
+running the card again.
+
+Plain file execution prints a flat observable dictionary. With `--json`,
+the response includes `ok`, `command` and either `observables` or `error`.
+Use `jportal man --json` for the format index. The CLI reads files and
+evaluates basic arithmetic in card expressions. It does not run generators
+or expand host-specific path markers.
 
 Python:
 

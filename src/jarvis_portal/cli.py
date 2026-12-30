@@ -4,9 +4,12 @@ import ast
 import json
 import math
 import operator
+import os
 import shutil
 import sys
+import traceback
 from collections.abc import Mapping, Sequence
+from difflib import get_close_matches
 from functools import cache
 from importlib.resources import files
 from io import StringIO
@@ -22,19 +25,14 @@ from rich.table import Table
 from rich.text import Text
 
 from jarvis_portal import IOContext, __version__
-from jarvis_portal.v1 import create_default_registry as _v1_create_default_registry
+from jarvis_portal.v2 import create_default_registry as _default_registry_factory
 
 DIM = "\033[2m"
 RESET = "\033[0m"
 CDOT = "·"
 
-# Default product surface for the standalone ``jportal`` binary is V1.
-# Callers (e.g. ``Jarvis portal``) may inject a V2 factory instead.
+# Standalone and forwarded commands use V2. The top-level Python API stays on V1.
 RegistryFactory = Any
-
-
-def _default_registry_factory():
-    return _v1_create_default_registry()
 
 
 _HELP_PRIMARY_COLUMN_WIDTH = 24
@@ -91,7 +89,7 @@ def _format_help_rows(registry: Any, direction: str) -> list[tuple[str, str, str
         description = _FORMAT_DESCRIPTIONS.get(
             str(name).casefold(), "registered Jarvis-Portal IO format"
         )
-        rows.append((str(name), "", description))
+        rows.append((str(name), "", description[0].upper() + description[1:]))
     return rows
 
 
@@ -99,62 +97,65 @@ def _render_help_page(
     *,
     prog: str,
     command: str | None = None,
+    plain: bool = False,
     registry_factory: RegistryFactory | None = None,
 ) -> str:
     """Render the CLI help using the fixed-column Rich layout shared by Jarvis CLIs."""
-    buffer = StringIO()
-    terminal_width = max(80, shutil.get_terminal_size().columns)
-    console = Console(
-        file=buffer,
-        width=terminal_width,
-        force_terminal=sys.stdout.isatty(),
-        color_system="standard" if sys.stdout.isatty() else None,
-        highlight=False,
-    )
+    console = _manual_console(plain=plain)
+    width = console.width
     if command == "man":
-        usage = f"{prog} man [FORMAT]"
-        command_rows = [("FORMAT", "", "show the manual for a format")]
-        option_rows = [("--help", "-h", "show this help message and exit")]
-        heading = "Manual command"
+        console.print(Text(f"Usage: {prog} man [OPTIONS] [FORMAT]", style="bold yellow"))
+        console.print("List formats or show one manual with examples.", markup=False)
+        console.print(
+            _help_panel(
+                "Arguments",
+                [
+                    ("FORMAT", "", "Format name, case-insensitive."),
+                ],
+                width=width,
+            )
+        )
     else:
-        usage = f"{prog} file\n{prog} man\n{prog} -h\n{prog} -v"
-        command_rows = [
-            ("file", "", "run a YAML file and print observables"),
-            ("man", "", "show the manual; use man for format topics"),
-        ]
-        option_rows = [
-            ("--help", "-h", "show this help message and exit"),
-            ("--version", "-v", "print Jarvis-HEP-Portal version and exit"),
-        ]
-        heading = "Jarvis-Portal"
-        registry = (registry_factory or _default_registry_factory)()
-        input_rows = _format_help_rows(registry, "input")
-        output_rows = _format_help_rows(registry, "output")
-
-    usage_text = Text("Usage:\n", style="yellow")
-    usage_text.append(usage, style="bold yellow")
-    console.print(
-        Panel(
-            usage_text,
-            title=Text(heading, style="bold magenta"),
-            title_align="left",
-            border_style="dim",
-            width=terminal_width,
+        console.print(Text(f"Usage: {prog} [OPTIONS] [FILE | COMMAND]", style="bold yellow"))
+        console.print("Run a YAML card and print its observables.", markup=False)
+        console.print(Text(f"Command help: {prog} COMMAND -h"))
+        console.print(
+            _help_panel(
+                "Arguments",
+                [
+                    ("FILE", "", "YAML card with paths relative to the card."),
+                ],
+                width=width,
+            )
         )
-    )
-    console.print(
-        _help_panel(
-            "Commands" if command is None else "Arguments",
-            command_rows,
-            width=terminal_width,
-            primary_style="bold yellow" if command else "bold cyan",
-        )
-    )
+    options = [
+        ("--json", "", "Print a structured JSON response."),
+        ("--debug", "-d", "Show tracebacks on errors."),
+        ("--help", "-h", "Show this message and exit."),
+    ]
     if command is None:
-        console.print(_help_panel("Input formats", input_rows, width=terminal_width))
-        console.print(_help_panel("Output formats", output_rows, width=terminal_width))
-    console.print(_help_panel("Options", option_rows, width=terminal_width))
-    return buffer.getvalue()
+        options.insert(0, ("--version", "-v", "Show the installed version and exit."))
+    console.print(_help_panel("Options", options, width=width))
+    if command is None:
+        console.print(
+            _help_panel(
+                "Commands",
+                [
+                    ("man", "", "List formats or show one format manual."),
+                ],
+                width=width,
+            )
+        )
+        registry = (registry_factory or _default_registry_factory)()
+        for direction in ("input", "output"):
+            console.print(
+                _help_panel(
+                    f"{direction.title()} formats",
+                    _format_help_rows(registry, direction),
+                    width=width,
+                )
+            )
+    return console.file.getvalue()
 
 
 def render_help(
@@ -167,15 +168,6 @@ def render_help(
 
 def render_man_help(*, prog: str = "jportal") -> str:
     return _render_help_page(prog=prog, command="man")
-
-
-def _print_usage_error(message: str, *, prog: str = "jportal") -> int:
-    print(f"{prog}: error: {message}", file=sys.stderr)
-    print(
-        f"usage: {prog} file | {prog} man | {prog} -h | {prog} -v",
-        file=sys.stderr,
-    )
-    return 2
 
 
 def load_yaml_dict(path: str | Path) -> dict[str, Any]:
@@ -235,10 +227,10 @@ def _eval_expression_node(node: ast.AST, names: Mapping[str, Any]) -> Any:
     raise ValueError(f"Unsupported expression syntax: {ast.unparse(node)}")
 
 
-
-
-def _manual_console(*, dim_markers: bool = False) -> Console:
-    force_terminal = sys.stdout.isatty() or dim_markers
+def _manual_console(*, dim_markers: bool = False, plain: bool = False) -> Console:
+    force_terminal = (
+        not plain and (sys.stdout.isatty() or dim_markers) and not os.getenv("NO_COLOR")
+    )
     return Console(
         file=StringIO(),
         width=max(80, shutil.get_terminal_size().columns),
@@ -265,8 +257,7 @@ def _manual_topics(registry: Any) -> list[str]:
     supported = {
         str(name).casefold()
         for name in (
-            set(registry.available_formats("input"))
-            | set(registry.available_formats("output"))
+            set(registry.available_formats("input")) | set(registry.available_formats("output"))
         )
     }
     return sorted(topic for topic in supported if _manual_cards(topic) is not None)
@@ -278,41 +269,28 @@ def _render_manual_index(
     prog: str,
 ) -> str:
     registry = registry_factory()
-    inputs = registry.available_formats("input")
-    outputs = registry.available_formats("output")
-    topics = _manual_topics(registry)
     console = _manual_console()
     overview = "\n".join(
-        [
-            "Supported formats:",
-            f"  input: {', '.join(inputs)}",
-            f"  output: {', '.join(outputs)}",
+        f"{prog} {usage:<20} {note}"
+        for usage, note in [
+            ("man FORMAT", "Show a format and its YAML examples."),
+            ("man FORMAT --json", "Read the manual and IO schemas."),
+            ("FILE", "Run a card relative to its directory."),
         ]
     )
     _manual_panel(console, title="Jarvis-Portal manual", body=overview)
-    console.print(
-        _help_panel("Input formats", _format_help_rows(registry, "input"), width=console.width)
-    )
-    console.print(
-        _help_panel("Output formats", _format_help_rows(registry, "output"), width=console.width)
-    )
-    console.print(
-        _help_panel(
-            "Format manuals",
-            [(name, "", "format-specific input/output guidance") for name in topics],
-            width=console.width,
-        )
-    )
-    usage_rows = [
-        ("file", "", "run a YAML file and print observables"),
-        ("man", "", "show this manual or a format manual"),
-        ("-h", "", "show help and exit"),
-        ("-v", "", "print the version and exit"),
-    ]
-    usage_help_rows = [
-        (f"{prog} {name}", "", description) for name, _, description in usage_rows
-    ]
-    console.print(_help_panel("Usage", usage_help_rows, width=console.width))
+    directions = {
+        d: {name.casefold() for name in registry.available_formats(d)} for d in ("input", "output")
+    }
+    table = Table(box=None, expand=True, pad_edge=False)
+    table.add_column("Format", style="bold cyan", no_wrap=True)
+    table.add_column("Direction", no_wrap=True)
+    table.add_column("Description", ratio=1)
+    for topic in _manual_topics(registry):
+        direction = " + ".join(key for key, names in directions.items() if topic in names)
+        description = _FORMAT_DESCRIPTIONS.get(topic, "Format manual")
+        table.add_row(topic, direction, description[0].upper() + description[1:])
+    _manual_card(console, title="Format manuals", body=table)
     return console.file.getvalue()
 
 
@@ -420,8 +398,6 @@ def _manual_output_card(
     )
 
 
-
-
 @cache
 def _manual_cards(topic: str) -> dict[str, Any] | None:
     """Load a declarative format-manual card from package resources."""
@@ -456,9 +432,7 @@ def _render_manual_topic(*, topic: str, dim_markers: bool) -> str:
         _manual_card(
             console,
             title="YAML card",
-            body=_manual_code(
-                yaml_cards["input"], "yaml", show_indent_markers=dim_markers
-            ),
+            body=_manual_code(yaml_cards["input"], "yaml", show_indent_markers=dim_markers),
         )
     if "input_before" in cards:
         _manual_transition_card(
@@ -468,6 +442,10 @@ def _render_manual_topic(*, topic: str, dim_markers: bool) -> str:
             after=cards["input_after"],
             lexer=cards["lexer"],
         )
+    if "typed_example" in cards:
+        _manual_card(
+            console, title="Typed template", body=_manual_code(cards["typed_example"], "yaml")
+        )
     if cards.get("input_notes"):
         _manual_notes_card(console, cards["input_notes"])
     if "output" in yaml_cards:
@@ -476,9 +454,7 @@ def _render_manual_topic(*, topic: str, dim_markers: bool) -> str:
         _manual_card(
             console,
             title="YAML card",
-            body=_manual_code(
-                yaml_cards["output"], "yaml", show_indent_markers=dim_markers
-            ),
+            body=_manual_code(yaml_cards["output"], "yaml", show_indent_markers=dim_markers),
         )
     for output_card in cards.get("output_cards", []):
         _manual_output_card(
@@ -517,8 +493,9 @@ def render_manual(
     if topic is None:
         return _render_manual_index(registry_factory=factory, prog=prog)
     normalized = str(topic).strip().casefold()
+    if normalized not in _manual_topics(factory()):
+        raise ValueError(f"Unknown manual topic: {topic}")
     return _render_manual_topic(topic=normalized, dim_markers=dim_markers)
-
 
 
 def _merge_observables(target: dict[str, Any], source: dict[str, Any]) -> None:
@@ -653,73 +630,144 @@ def extract_jarvis_hep_io(payload: dict[str, Any]) -> dict[str, list[dict[str, A
     return None
 
 
+def _manual_data(registry: Any, topic: str | None) -> dict[str, Any]:
+    formats = {d: registry.available_formats(d) for d in ("input", "output")}
+    topics = _manual_topics(registry)
+    if topic is None:
+        return {"topics": topics, "formats": formats}
+    key = topic.strip().casefold()
+    if key not in topics:
+        raise ValueError(f"Unknown manual topic: {topic}")
+    schemas = {
+        direction: registry.schema_for(key, direction)
+        for direction, names in formats.items()
+        if key in {name.casefold() for name in names}
+    }
+    return {"topic": key, "manual": _manual_cards(key), "schemas": schemas}
+
+
+def _emit(command, **fields):
+    print(
+        json.dumps(
+            {"ok": "error" not in fields, "command": command, **fields},
+            ensure_ascii=False,
+            indent=2,
+            allow_nan=False,
+        )
+    )
+
+
+def _failure(exc, *, prog, command, hint, as_json, code):
+    message = str(exc) or type(exc).__name__
+    if as_json:
+        _emit(command, error={"type": type(exc).__name__, "message": message, "hint": hint})
+    else:
+        color = sys.stderr.isatty() and not os.getenv("NO_COLOR")
+        console = Console(stderr=True, force_terminal=color, color_system="auto" if color else None)
+        console.print(
+            Panel(Text(message), title=Text(prog), title_align="left", border_style="red")
+        )
+        print(f"Try: {hint}", file=sys.stderr)
+    return code
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
     registry_factory: RegistryFactory | None = None,
     prog: str = "jportal",
 ) -> int:
-    """CLI entry used by ``jportal`` and by ``Jarvis portal`` (injected factory/prog)."""
+    """Shared standalone and host entry point. Keep plain file output flat."""
     args = list(sys.argv[1:] if argv is None else argv)
     factory = registry_factory or _default_registry_factory
-    label = str(prog or "jportal")
-
-    if args in (["-h"], ["--help"]):
-        print(render_help(prog=label, registry_factory=factory), end="")
-        return 0
-
-    version_flags = {"-v", "-V", "--version"}
-    if version_flags.intersection(args) and set(args) <= version_flags | {"--json"}:
-        if "--json" in args:
-            print(json.dumps({"ok": True, "command": "version", "name": "Jarvis-HEP-Portal",
-                              "version": __version__}, indent=2))
-        else:
-            print(f"Jarvis-HEP-Portal {__version__}")
-        return 0
-
-    if not args:
-        return _print_usage_error("the following arguments are required: file", prog=label)
-
-    if args[0].startswith("-"):
-        return _print_usage_error(f"unrecognized arguments: {' '.join(args)}", prog=label)
-
+    as_json = "--json" in args
+    debug = bool({"-d", "--debug"}.intersection(args))
+    help_requested = bool({"-h", "--help"}.intersection(args))
+    args = [arg for arg in args if arg not in {"--json", "-d", "--debug", "-h", "--help"}]
+    manual = args[:1] == ["man"]
+    command = "man" if manual else "file"
+    hint = f"{prog} man" if manual else f"{prog} -h"
     try:
-        if args[0] == "man":
-            if len(args) == 2 and args[1] in {"-h", "--help"}:
-                print(render_man_help(prog=label), end="")
-                return 0
-            if len(args) > 2:
-                return _print_usage_error(
-                    f"unexpected argument: {' '.join(args[2:])}", prog=label
-                )
-            print(
-                render_manual(
-                    args[1] if len(args) == 2 else None,
-                    dim_markers=sys.stdout.isatty(),
-                    registry_factory=factory,
-                    prog=label,
-                )
+        if help_requested:
+            command = "help"
+            page = _render_help_page(
+                prog=prog,
+                command="man" if manual else None,
+                registry_factory=factory,
+                plain=as_json,
             )
+            if as_json:
+                _emit(command, help=page)
+            else:
+                print(page, end="")
+            return 0
+        if args and set(args) <= {"-v", "-V", "--version"}:
+            if as_json:
+                _emit("version", name="Jarvis-HEP-Portal", version=__version__)
+            else:
+                print(f"Jarvis-HEP-Portal {__version__}")
+            return 0
+        if not args:
+            raise ValueError("Expected a YAML file or command.")
+        for arg in args:
+            if arg.startswith("-"):
+                raise ValueError(f"Unknown option: {arg}")
+        if manual:
+            if len(args) > 2:
+                raise ValueError(f"Unexpected argument: {args[2]}")
+            topic = args[1] if len(args) == 2 else None
+            if topic:
+                choices = _manual_topics(factory())
+                matches = get_close_matches(topic.casefold(), choices, n=1)
+                if matches:
+                    hint = f"{prog} man {matches[0]}"
+            if as_json:
+                _emit(command, **_manual_data(factory(), topic))
+            else:
+                print(
+                    render_manual(
+                        topic, dim_markers=sys.stdout.isatty(), registry_factory=factory, prog=prog
+                    ),
+                    end="",
+                )
             return 0
 
+        target = Path(args[0]).expanduser()
+        if not target.exists() and "/" not in args[0] and "." not in args[0]:
+            if get_close_matches(args[0], ["man"]):
+                hint = f"{prog} man"
+            raise ValueError(f"Unknown command: {args[0]}. See {prog} -h.")
         if len(args) > 1:
-            return _print_usage_error(
-                f"unexpected argument: {' '.join(args[1:])}", prog=label
-            )
-
-        target = args[0]
+            raise ValueError(f"Unexpected argument: {args[1]}")
         payload = load_yaml_dict(target)
         observables = payload_to_observables(
-            payload,
-            project_root=Path(target).expanduser().parent,
-            registry_factory=factory,
+            payload, project_root=target.parent, registry_factory=factory
         )
-        print(render_observables(observables))
+        if as_json:
+            _emit(command, observables=observables)
+        else:
+            print(render_observables(observables))
+        return 0
+    except KeyboardInterrupt as exc:
+        return _failure(exc, prog=prog, command=command, hint=hint, as_json=as_json, code=130)
     except Exception as exc:
-        print(f"[{label}] {exc}", file=sys.stderr)
-        return 1
-
-    return 0
+        if debug:
+            traceback.print_exc(file=sys.stderr)
+        invalid = isinstance(
+            exc,
+            (
+                ValueError,
+                TypeError,
+                LookupError,
+                SyntaxError,
+                yaml.YAMLError,
+                FileNotFoundError,
+                IsADirectoryError,
+            ),
+        )
+        return _failure(
+            exc, prog=prog, command=command, hint=hint, as_json=as_json, code=2 if invalid else 1
+        )
 
 
 if __name__ == "__main__":

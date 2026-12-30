@@ -1,36 +1,38 @@
 title: YAML format manual
-summary: Read YAML values and replace complete scalar placeholders in a private template.
+summary: Replace whole values in a private template and read fields from a YAML document.
 lexer: yaml
-input_observables: '{''files'': [''events.dat'']}'
+input_observables: |
+  {'files': ['events.dat']}
 input_title: Input file · config.yaml
 input_before: |
   settings:
-    files: ">>>FILES<<<"
+    files: ">>>FILES<<<" # event samples
 input_after: |
   settings:
-    files: [events.dat]
+    files: ["events.dat"] # event samples
 input_notes:
-- Replace entire value nodes. Keep keys and other text unchanged.
+  - Supply files in the top-level observables mapping. Scalars, lists and mappings keep their types.
+  - Quote placeholders and replace complete values. Each binding matches once unless count is set.
+  - Comments remain intact. A failed replacement leaves the original file unchanged.
+  - Use one document with unique string keys. Avoid anchors, aliases, explicit tags and block placeholders.
 yaml: |
   input:
-  - name: template
-    type: YAML
-    path: config.yaml
-    actions:
-    - type: Replace
-      mode: typed
-      variables:
-      - name: files
-        placeholder: '>>>FILES<<<'
+    - name: template
+      type: YAML
+      path: config.yaml
+      actions:
+        - type: Replace
+          mode: typed
+          variables:
+            - {name: files, placeholder: ">>>FILES<<<"}
   output:
-  - name: result
-    path: config.yaml
-    type: YAML
-    variables:
-    - name: settings
-      entry:
-      - settings
-      - files
-      - 0
+    - name: result
+      path: config.yaml
+      type: YAML
+      variables:
+        - {name: first_file, entry: [settings, files, 0]}
+output_observables: |
+  {'first_file': 'events.dat'}
 output_notes:
-- Read YAML values and replace complete scalar placeholders in a private template.
+  - Use settings.files to read the full list. Explicit path segments preserve dots inside keys.
+  - List indices start at zero. Missing fields and out-of-range indices raise errors.
