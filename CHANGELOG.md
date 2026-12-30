@@ -4,8 +4,7 @@ Release history of the `Jarvis-HEP-Portal` distribution (import package
 `jarvis_portal`, CLI `jportal`). The format reference is the
 [File Formats](https://pengxuan-zhu-phys.github.io/Jarvis-Docs/core/io_summary/) page of the online documentation.
 
-## Unreleased
-
+## 1.6.0 — 2026-12-31
 ### Templates and field selection
 
 - Use `mode: typed` on a Text, JSON or YAML `Replace` action to preserve
